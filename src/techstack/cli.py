@@ -25,7 +25,9 @@ from .extraction import (
     DeepSeekClient,
     ExtractionError,
     ExtractionRunSummary,
+    SkillRenormalizationSummary,
     extract_pending_descriptions,
+    renormalize_cached_skills,
 )
 from .greenhouse import GreenhouseClient
 from .embeddings import EMBED_BATCH_SIZE, EmbeddingError, embed_pending_descriptions
@@ -645,6 +647,37 @@ def build_parser() -> argparse.ArgumentParser:
         help="Print the extraction summary as JSON.",
     )
 
+    renormalize_parser = subparsers.add_parser(
+        "renormalize-skills",
+        help="Re-apply the current skill alias table to cached extraction skills.",
+    )
+    renormalize_parser.add_argument(
+        "--extraction-version",
+        default=EXTRACTION_VERSION,
+        help=(
+            "Only re-normalize extractions stored under this version "
+            f"(default: {EXTRACTION_VERSION})."
+        ),
+    )
+    renormalize_parser.add_argument(
+        "--model",
+        default=DEFAULT_MODEL,
+        help=(
+            "Only re-normalize extractions produced by this model "
+            f"(default: {DEFAULT_MODEL})."
+        ),
+    )
+    renormalize_parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Report what would change without writing to the database.",
+    )
+    renormalize_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Print the re-normalization summary as JSON.",
+    )
+
     duplicates_parser = subparsers.add_parser(
         "duplicates",
         help="Find and review likely duplicate (cross-posted) postings.",
@@ -1008,6 +1041,22 @@ def _run_evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _format_renormalize_summary(summary: SkillRenormalizationSummary) -> str:
+    lines = [
+        f"Skill re-normalization (version {summary.extraction_version}, "
+        f"model {summary.model})",
+        (
+            f"  Scanned: {summary.scanned}; updated: {summary.updated}; "
+            f"duplicate rows deleted: {summary.duplicate_rows_deleted}; "
+            "preferred rows deleted by required-wins: "
+            f"{summary.preferred_rows_deleted}; unchanged: {summary.unchanged}"
+        ),
+    ]
+    if summary.dry_run:
+        lines.append("  Dry run: no changes were written.")
+    return "\n".join(lines)
+
+
 def _format_extract_summary(summary: ExtractionRunSummary) -> str:
     lines = [
         f"Extraction (version {summary.extraction_version}, model {summary.model})",
@@ -1363,6 +1412,25 @@ def _run_extract(args: argparse.Namespace) -> int:
     return 2 if summary.extracted > 0 else 1
 
 
+def _run_renormalize_skills(args: argparse.Namespace) -> int:
+    engine = create_db_engine(get_database_url(args.database_url))
+    try:
+        session_factory = create_session_factory(engine)
+        summary = renormalize_cached_skills(
+            session_factory,
+            extraction_version=args.extraction_version,
+            model=args.model,
+            dry_run=args.dry_run,
+        )
+    finally:
+        engine.dispose()
+    if args.json:
+        print(json.dumps(asdict(summary), indent=2, ensure_ascii=False))
+    else:
+        print(_format_renormalize_summary(summary))
+    return 0
+
+
 def _candidate_to_dict(candidate: DuplicateCandidate) -> dict[str, Any]:
     def posting_dict(posting: JobPosting) -> dict[str, Any]:
         return {
@@ -1608,6 +1676,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _run_evaluate(args)
         if args.command == "extract":
             return _run_extract(args)
+        if args.command == "renormalize-skills":
+            return _run_renormalize_skills(args)
         if args.command == "duplicates":
             if args.duplicates_command == "detect":
                 return _run_duplicates_detect(args)

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
@@ -940,3 +941,136 @@ def test_cli_extract_selection_filters_and_model_identity(
     )
     assert exit_code == 1
     assert "invalid role title regex" in capsys.readouterr().err
+
+
+def _seed_renormalize_rows(session_factory):
+    extracted_at = datetime(2026, 12, 23, 5, 0, 0, tzinfo=timezone.utc)
+    with session_factory.begin() as session:
+        extraction = PostingExtraction(
+            description_hash="stale-default",
+            extraction_version="skills-v3",
+            model="deepseek-flash",
+            extracted_at=extracted_at,
+        )
+        extraction.skills = [
+            ExtractionSkill(
+                skill_key="ai llm powered applications",
+                skill_name="AI/LLM-powered applications",
+                raw_skill="AI/LLM-powered applications",
+                requirement="required",
+                evidence_text="Build AI/LLM-powered applications",
+            ),
+            ExtractionSkill(
+                skill_key="llm applications",
+                skill_name="LLM applications",
+                raw_skill="LLM applications",
+                requirement="required",
+                evidence_text="LLM applications",
+            ),
+            ExtractionSkill(
+                skill_key="kubernetes",
+                skill_name="Kubernetes",
+                raw_skill="Kubernetes",
+                requirement="preferred",
+                evidence_text="Kubernetes is preferred",
+            ),
+        ]
+        other = PostingExtraction(
+            description_hash="stale-other",
+            extraction_version="skills-v4",
+            model="deepseek-v4-pro",
+            extracted_at=extracted_at,
+        )
+        other.skills = [
+            ExtractionSkill(
+                skill_key="k8s",
+                skill_name="k8s",
+                raw_skill="k8s",
+                requirement="required",
+                evidence_text="k8s clusters",
+            )
+        ]
+        session.add_all([extraction, other])
+
+
+def test_cli_renormalize_skills_output_and_exit_codes(
+    session_factory, database_url, capsys
+):
+    _seed_renormalize_rows(session_factory)
+
+    exit_code = main(
+        [
+            "--database-url",
+            database_url,
+            "renormalize-skills",
+            "--dry-run",
+            "--json",
+        ]
+    )
+    assert exit_code == 0
+    dry = json.loads(capsys.readouterr().out)
+    assert dry == {
+        "extraction_version": "skills-v3",
+        "model": "deepseek-flash",
+        "dry_run": True,
+        "scanned": 3,
+        "updated": 1,
+        "duplicate_rows_deleted": 1,
+        "preferred_rows_deleted": 0,
+        "unchanged": 1,
+    }
+
+    exit_code = main(
+        ["--database-url", database_url, "renormalize-skills"]
+    )
+    assert exit_code == 0
+    out = capsys.readouterr().out
+    assert "Skill re-normalization (version skills-v3, model deepseek-flash)" in out
+    assert (
+        "Scanned: 3; updated: 1; duplicate rows deleted: 1; "
+        "preferred rows deleted by required-wins: 0; unchanged: 1"
+    ) in out
+    assert "Dry run" not in out
+
+    exit_code = main(
+        ["--database-url", database_url, "renormalize-skills", "--json"]
+    )
+    assert exit_code == 0
+    second = json.loads(capsys.readouterr().out)
+    assert second["scanned"] == 2
+    assert second["updated"] == 0
+    assert second["duplicate_rows_deleted"] == 0
+    assert second["preferred_rows_deleted"] == 0
+    assert second["unchanged"] == 2
+
+    exit_code = main(
+        [
+            "--database-url",
+            database_url,
+            "renormalize-skills",
+            "--extraction-version",
+            "skills-v4",
+            "--model",
+            "deepseek-v4-pro",
+            "--dry-run",
+            "--json",
+        ]
+    )
+    assert exit_code == 0
+    filtered = json.loads(capsys.readouterr().out)
+    assert filtered["extraction_version"] == "skills-v4"
+    assert filtered["model"] == "deepseek-v4-pro"
+    assert filtered["scanned"] == 1
+    assert filtered["updated"] == 1
+
+    exit_code = main(
+        [
+            "--database-url",
+            database_url,
+            "renormalize-skills",
+            "--model",
+            "",
+        ]
+    )
+    assert exit_code == 1
+    assert "model must not be empty" in capsys.readouterr().err

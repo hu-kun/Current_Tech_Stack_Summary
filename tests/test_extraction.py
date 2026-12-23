@@ -21,6 +21,7 @@ from techstack.extraction import (
     extract_pending_descriptions,
     normalize_skill,
     parse_extraction,
+    renormalize_cached_skills,
     skill_evidence_supported,
     skill_name_issue,
 )
@@ -1238,3 +1239,283 @@ def test_limited_extraction_advances_past_failed_descriptions(session_factory):
     with session_factory() as session:
         assert session.scalar(select(func.count(PostingExtraction.id))) == 3
         assert session.scalar(select(func.count(ExtractionFailure.id))) == 0
+
+
+def _seed_cached_skills(
+    session_factory,
+    *,
+    description_hash: str,
+    extraction_version: str = "skills-v3",
+    model: str = "deepseek-flash",
+    required=(),
+    preferred=(),
+):
+    with session_factory.begin() as session:
+        extraction = PostingExtraction(
+            description_hash=description_hash,
+            extraction_version=extraction_version,
+            model=model,
+            extracted_at=BASE_TIME,
+        )
+        extraction.skills = [
+            ExtractionSkill(
+                skill_key=skill_key,
+                skill_name=skill_name,
+                raw_skill=raw_skill,
+                requirement="required",
+                evidence_text=evidence_text,
+            )
+            for skill_key, skill_name, raw_skill, evidence_text in required
+        ] + [
+            ExtractionSkill(
+                skill_key=skill_key,
+                skill_name=skill_name,
+                raw_skill=raw_skill,
+                requirement="preferred",
+                evidence_text=evidence_text,
+            )
+            for skill_key, skill_name, raw_skill, evidence_text in preferred
+        ]
+        session.add(extraction)
+
+
+def _skill_rows(session_factory):
+    with session_factory() as session:
+        rows = session.scalars(
+            select(ExtractionSkill).order_by(ExtractionSkill.id)
+        ).all()
+        return [
+            (
+                row.requirement,
+                row.skill_key,
+                row.skill_name,
+                row.raw_skill,
+                row.evidence_text,
+            )
+            for row in rows
+        ]
+
+
+def test_renormalize_cached_skills_rekeys_aliases_and_preserves_raw_evidence(
+    session_factory,
+):
+    _seed_cached_skills(
+        session_factory,
+        description_hash="rekey",
+        required=[
+            (
+                "llm application development",
+                "LLM application development",
+                "LLM application development",
+                "Build LLM application development",
+            )
+        ],
+        preferred=[("k8s", "k8s", "k8s", "k8s clusters")],
+    )
+
+    summary = renormalize_cached_skills(session_factory)
+    assert (
+        summary.scanned,
+        summary.updated,
+        summary.duplicate_rows_deleted,
+        summary.preferred_rows_deleted,
+        summary.unchanged,
+    ) == (2, 2, 0, 0, 0)
+    assert _skill_rows(session_factory) == [
+        (
+            "required",
+            "llm applications",
+            "LLM applications",
+            "LLM application development",
+            "Build LLM application development",
+        ),
+        ("preferred", "kubernetes", "Kubernetes", "k8s", "k8s clusters"),
+    ]
+
+
+def test_renormalize_cached_skills_merges_duplicate_rows(session_factory):
+    _seed_cached_skills(
+        session_factory,
+        description_hash="dup",
+        required=[
+            (
+                "ai llm powered applications",
+                "AI/LLM-powered applications",
+                "AI/LLM-powered applications",
+                "Build AI/LLM-powered applications",
+            ),
+            (
+                "llm applications",
+                "LLM applications",
+                "LLM applications",
+                "LLM applications",
+            ),
+        ],
+    )
+
+    summary = renormalize_cached_skills(session_factory)
+    assert (
+        summary.scanned,
+        summary.updated,
+        summary.duplicate_rows_deleted,
+        summary.preferred_rows_deleted,
+        summary.unchanged,
+    ) == (2, 1, 1, 0, 0)
+    assert _skill_rows(session_factory) == [
+        (
+            "required",
+            "llm applications",
+            "LLM applications",
+            "AI/LLM-powered applications",
+            "Build AI/LLM-powered applications",
+        )
+    ]
+
+
+def test_renormalize_cached_skills_required_wins_over_preferred(
+    session_factory,
+):
+    _seed_cached_skills(
+        session_factory,
+        description_hash="conflict",
+        required=[("k8s", "k8s", "k8s", "Kubernetes clusters")],
+        preferred=[
+            ("kubernetes", "Kubernetes", "Kubernetes", "Kubernetes is preferred")
+        ],
+    )
+
+    summary = renormalize_cached_skills(session_factory)
+    assert (
+        summary.scanned,
+        summary.updated,
+        summary.duplicate_rows_deleted,
+        summary.preferred_rows_deleted,
+        summary.unchanged,
+    ) == (2, 1, 0, 1, 0)
+    assert _skill_rows(session_factory) == [
+        ("required", "kubernetes", "Kubernetes", "k8s", "Kubernetes clusters")
+    ]
+
+
+def test_renormalize_cached_skills_dry_run_leaves_database_unchanged(
+    session_factory,
+):
+    _seed_cached_skills(
+        session_factory,
+        description_hash="dry",
+        required=[
+            ("k8s", "k8s", "k8s", "k8s clusters"),
+            ("kubernetes", "Kubernetes", "Kubernetes", "Kubernetes clusters"),
+        ],
+        preferred=[
+            ("kubernetes", "Kubernetes", "Kubernetes", "Kubernetes is preferred")
+        ],
+    )
+    before = _skill_rows(session_factory)
+
+    dry = renormalize_cached_skills(session_factory, dry_run=True)
+    assert (
+        dry.scanned,
+        dry.updated,
+        dry.duplicate_rows_deleted,
+        dry.preferred_rows_deleted,
+        dry.unchanged,
+    ) == (3, 1, 1, 1, 0)
+    assert dry.dry_run is True
+    assert _skill_rows(session_factory) == before
+
+    applied = renormalize_cached_skills(session_factory)
+    assert (
+        applied.scanned,
+        applied.updated,
+        applied.duplicate_rows_deleted,
+        applied.preferred_rows_deleted,
+        applied.unchanged,
+    ) == (3, 1, 1, 1, 0)
+    assert applied.dry_run is False
+    assert _skill_rows(session_factory) == [
+        ("required", "kubernetes", "Kubernetes", "k8s", "k8s clusters")
+    ]
+
+
+def test_renormalize_cached_skills_is_idempotent(session_factory):
+    _seed_cached_skills(
+        session_factory,
+        description_hash="idempotent",
+        required=[
+            ("k8s", "k8s", "k8s", "k8s clusters"),
+            ("python", "Python", "Python", "Python required"),
+        ],
+    )
+    first = renormalize_cached_skills(session_factory)
+    assert (
+        first.scanned,
+        first.updated,
+        first.unchanged,
+    ) == (2, 1, 1)
+    after_first = _skill_rows(session_factory)
+
+    second = renormalize_cached_skills(session_factory)
+    assert (
+        second.scanned,
+        second.updated,
+        second.duplicate_rows_deleted,
+        second.preferred_rows_deleted,
+        second.unchanged,
+    ) == (2, 0, 0, 0, 2)
+    assert _skill_rows(session_factory) == after_first
+
+
+def test_renormalize_cached_skills_filters_by_version_and_model(
+    session_factory,
+):
+    _seed_cached_skills(
+        session_factory,
+        description_hash="a-v3-flash",
+        extraction_version="skills-v3",
+        model="deepseek-flash",
+        required=[("k8s", "k8s", "k8s", "k8s clusters")],
+    )
+    _seed_cached_skills(
+        session_factory,
+        description_hash="b-v3-pro",
+        extraction_version="skills-v3",
+        model="deepseek-v4-pro",
+        required=[("k8s", "k8s", "k8s", "k8s clusters")],
+    )
+    _seed_cached_skills(
+        session_factory,
+        description_hash="c-v4-flash",
+        extraction_version="skills-v4",
+        model="deepseek-flash",
+        required=[("k8s", "k8s", "k8s", "k8s clusters")],
+    )
+
+    summary = renormalize_cached_skills(
+        session_factory,
+        extraction_version="skills-v3",
+        model="deepseek-flash",
+    )
+    assert (
+        summary.scanned,
+        summary.updated,
+        summary.unchanged,
+    ) == (1, 1, 0)
+    with session_factory() as session:
+        result = session.execute(
+            select(
+                PostingExtraction.description_hash,
+                ExtractionSkill.skill_key,
+                ExtractionSkill.skill_name,
+            )
+            .join(
+                ExtractionSkill,
+                ExtractionSkill.extraction_id == PostingExtraction.id,
+            )
+            .order_by(PostingExtraction.description_hash)
+        ).all()
+    assert result == [
+        ("a-v3-flash", "kubernetes", "Kubernetes"),
+        ("b-v3-pro", "k8s", "k8s"),
+        ("c-v4-flash", "k8s", "k8s"),
+    ]

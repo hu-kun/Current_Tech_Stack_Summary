@@ -27,6 +27,7 @@ uv run techstack duplicates detect
 uv run techstack duplicates review
 uv run techstack extract --dry-run       # count pending descriptions without API calls
 uv run techstack extract --limit 5      # needs DEEPSEEK_API_KEY in the environment/.env
+uv run techstack renormalize-skills --dry-run  # preview applying current skill aliases to cached rows
 uv run techstack skills                 # skill frequencies and first-observed trends
 uv run techstack evaluate               # compare cached extractions with evaluation/hand_labels.yaml
 uv run techstack embed                  # local passage embeddings (no DeepSeek calls)
@@ -130,7 +131,11 @@ uv run techstack extract --company Binance --limit 10
 uv run techstack extract --json
 uv run techstack extract --model deepseek-v4-pro
 uv run techstack extract --extraction-version skills-v4   # re-extract with a new cache key
+uv run techstack renormalize-skills --dry-run             # report alias drift without writing
+uv run techstack renormalize-skills                       # apply current SKILL_ALIASES to cached rows
 ```
+
+**Applying alias changes to cached rows.** After changing `SKILL_ALIASES`, run `techstack renormalize-skills` (optionally scoped with `--extraction-version` and `--model`, defaulting to the current version and `deepseek-flash`) to recompute `skill_key`/`skill_name` from each stored `raw_skill` without new DeepSeek calls. It preserves `raw_skill` and evidence, applies the same within-list dedupe and required-wins rule as parsing, reports scanned/updated/duplicate-deleted/preferred-deleted/unchanged counts, and is idempotent. `--dry-run` reports the same counts without writing. It does not change extraction prompts, validation, or the extraction version.
 
 `extract` sends each unique current description that has no cached extraction for the chosen `(extraction_version, model)` to the DeepSeek chat completions API in JSON mode (`DEEPSEEK_API_KEY` must be set; base URL `https://api.deepseek.com`). The default model is `deepseek-flash` (served by DeepSeek-V4.1-Flash-1214 as of the 2026-12-23 API docs); `deepseek-v4-pro` is the other documented model and the legacy `deepseek-chat` name is retired. Requests use non-thinking mode (`thinking: {"type": "disabled"}`), `temperature: 0`, `max_tokens: 4096`, and `response_format: {"type": "json_object"}` with a prompt that contains the word "json", a format example, and rules for short concrete skill names. The current extraction version is `skills-v3`.
 

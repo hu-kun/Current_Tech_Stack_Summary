@@ -356,6 +356,18 @@ class ExtractionRunSummary:
     rejected_skill_examples: tuple[str, ...] = ()
 
 
+@dataclass(frozen=True)
+class SkillRenormalizationSummary:
+    extraction_version: str
+    model: str
+    dry_run: bool
+    scanned: int
+    updated: int
+    duplicate_rows_deleted: int
+    preferred_rows_deleted: int
+    unchanged: int
+
+
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -1105,4 +1117,120 @@ def extract_pending_descriptions(
             "skills_rejected": skills_rejected,
             "rejected_skill_examples": tuple(rejected_examples),
         },
+    )
+
+
+def renormalize_cached_skills(
+    session_factory: sessionmaker[Session],
+    *,
+    extraction_version: str = EXTRACTION_VERSION,
+    model: str = DEFAULT_MODEL,
+    dry_run: bool = False,
+) -> SkillRenormalizationSummary:
+    """Re-apply the current alias table to cached extraction skill rows.
+
+    Recomputes skill_key and skill_name from each stored raw_skill while
+    preserving raw_skill and evidence_text. Applies the same rules as parsing:
+    rows are processed in id order, duplicate normalized keys within a
+    requirement list keep the first row, and preferred rows whose normalized
+    key is required are deleted (required wins). Filtered to extractions with
+    the given extraction_version and model. Idempotent; dry_run only reports.
+    """
+    if not extraction_version.strip():
+        raise ValueError("extraction_version must not be empty")
+    if not model.strip():
+        raise ValueError("model must not be empty")
+
+    with session_factory() as session:
+        rows = session.scalars(
+            select(ExtractionSkill)
+            .join(
+                PostingExtraction,
+                ExtractionSkill.extraction_id == PostingExtraction.id,
+            )
+            .where(
+                PostingExtraction.extraction_version == extraction_version,
+                PostingExtraction.model == model,
+            )
+            .order_by(ExtractionSkill.extraction_id, ExtractionSkill.id)
+        ).all()
+
+        rows_by_extraction: dict[int, list[ExtractionSkill]] = {}
+        for row in rows:
+            rows_by_extraction.setdefault(row.extraction_id, []).append(row)
+
+        rows_to_delete: list[ExtractionSkill] = []
+        updates: list[tuple[ExtractionSkill, str, str]] = []
+        scanned = len(rows)
+        updated = 0
+        duplicate_rows_deleted = 0
+        preferred_rows_deleted = 0
+        unchanged = 0
+
+        for extraction_rows in rows_by_extraction.values():
+            required_rows = [
+                row for row in extraction_rows if row.requirement == "required"
+            ]
+            preferred_rows = [
+                row for row in extraction_rows if row.requirement == "preferred"
+            ]
+
+            required_keys: set[str] = set()
+            kept_rows: list[tuple[ExtractionSkill, str, str]] = []
+            for row in required_rows:
+                skill_key, skill_name = normalize_skill(row.raw_skill)
+                if skill_key in required_keys:
+                    rows_to_delete.append(row)
+                    duplicate_rows_deleted += 1
+                    continue
+                required_keys.add(skill_key)
+                kept_rows.append((row, skill_key, skill_name))
+
+            preferred_keys: set[str] = set()
+            for row in preferred_rows:
+                skill_key, skill_name = normalize_skill(row.raw_skill)
+                if skill_key in preferred_keys:
+                    rows_to_delete.append(row)
+                    duplicate_rows_deleted += 1
+                    continue
+                preferred_keys.add(skill_key)
+                if skill_key in required_keys:
+                    rows_to_delete.append(row)
+                    preferred_rows_deleted += 1
+                    continue
+                kept_rows.append((row, skill_key, skill_name))
+
+            for row, skill_key, skill_name in kept_rows:
+                if row.skill_key != skill_key or row.skill_name != skill_name:
+                    updated += 1
+                    updates.append((row, skill_key, skill_name))
+                else:
+                    unchanged += 1
+
+        if not dry_run and (rows_to_delete or updates):
+            for row in rows_to_delete:
+                session.delete(row)
+            if rows_to_delete:
+                session.flush()
+            # Move changed rows aside first so re-keying cannot collide with
+            # another row's not-yet-updated key under the unique constraint.
+            for row, _skill_key, _skill_name in updates:
+                row.skill_key = f"__renormalize_tmp_{row.id}"
+            if updates:
+                session.flush()
+                for row, skill_key, skill_name in updates:
+                    row.skill_key = skill_key
+                    row.skill_name = skill_name
+                session.flush()
+            session.commit()
+
+    return SkillRenormalizationSummary(
+        extraction_version=extraction_version,
+        model=model,
+        dry_run=dry_run,
+        scanned=scanned,
+        updated=updated,
+        duplicate_rows_deleted=duplicate_rows_deleted,
+        preferred_rows_deleted=preferred_rows_deleted,
+        unchanged=unchanged,
     )
