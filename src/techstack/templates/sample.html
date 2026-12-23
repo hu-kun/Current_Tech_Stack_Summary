@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import filter_fields, skill_table, example_links, sample_summary %}
+{% block title %}Sample report · Tech Stack Summary{% endblock %}
+{% block content %}
+<h1>Sample report for visitors</h1>
+<p class="muted">
+  This visitor report shows the kind of output the portal produces from the collected sample.
+  The learning example uses an illustrative profile (skills: Python, SQL; 2 years of experience)
+  so no personal data is needed. Enter your own skills on the
+  <a href="/learning">Learning priorities</a> page; that input is used for the request only and is
+  never saved.
+</p>
+
+<form class="panel filters" method="get" action="/sample">
+  {{ filter_fields(filter_form) }}
+  <button type="submit">Apply filters</button>
+</form>
+
+<h2>What employers ask for</h2>
+{{ sample_summary(report) }}
+{{ skill_table(report.skills) }}
+
+<h2>Example learning priorities for {Python, SQL} with 2 years of experience</h2>
+{% if learning_report.profile.unmatched_skills %}
+<p class="small muted">
+  Reported but not extracted in this sample (not the same as lacking them):
+  {{ learning_report.profile.unmatched_skills | join(', ') }}.
+</p>
+{% endif %}
+{% if not learning_report.suggestions %}
+<p class="muted">No learning suggestions are available for this sample yet.</p>
+{% endif %}
+{% for item in learning_report.suggestions %}
+<article class="suggestion">
+  <div class="rank">Priority {{ loop.index }} · score <span class="score">{{ '%.2f' | format(item.score) }}</span></div>
+  <h3>{{ item.skill_name }}</h3>
+  <p class="small">
+    <span class="badge">required {{ item.required_count }} ({{ item.required_share | pct }})</span>
+    <span class="badge">preferred {{ item.preferred_count }} ({{ item.preferred_share | pct }})</span>
+  </p>
+  <ul class="reasons small">
+    {% for reason in item.reasons %}<li>{{ reason }}</li>{% endfor %}
+  </ul>
+  {{ example_links(item) }}
+</article>
+{% endfor %}
+
+<div class="panel">
+  <h3>Try it yourself</h3>
+  <p class="small">
+    <a href="/learning">Get learning priorities for your skills</a> ·
+    <a href="/jobs">Search postings</a> ·
+    <a href="/ask">Ask a question about the sample</a> ·
+    <a href="/trends">See trends by first-observed period</a>
+  </p>
+</div>
+{% endblock %}

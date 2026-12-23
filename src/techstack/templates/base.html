@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Tech Stack Summary{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #f6f6f3;
+      --surface: #ffffff;
+      --ink: #1b1b18;
+      --muted: #5c5c55;
+      --line: #e1e0da;
+      --accent: #1f6f5c;
+      --accent-soft: #e4f1ec;
+      --warn: #7a5200;
+      --warn-bg: #fdf3dc;
+      --error: #8a1f1f;
+      --error-bg: #fbe9e9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+    a { color: var(--accent); }
+    header.site {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    .brand { display: flex; align-items: baseline; gap: 12px; padding: 16px 0 6px; flex-wrap: wrap; }
+    .brand a { font-size: 1.2rem; font-weight: 700; text-decoration: none; color: var(--ink); }
+    .brand .sub { color: var(--muted); font-size: 0.85rem; }
+    nav { display: flex; gap: 4px; flex-wrap: wrap; padding-bottom: 10px; }
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+    nav a:hover { background: var(--accent-soft); color: var(--accent); }
+    nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    main { padding: 26px 20px 40px; max-width: 1080px; margin: 0 auto; }
+    h1 { font-size: 1.55rem; margin: 0 0 10px; line-height: 1.25; }
+    h2 { font-size: 1.1rem; margin: 28px 0 10px; }
+    h3 { font-size: 1rem; margin: 0 0 6px; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.85rem; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 16px 0; }
+    .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    .stat .value { font-size: 1.45rem; font-weight: 700; }
+    .stat .label { color: var(--muted); font-size: 0.82rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .table-wrap { overflow-x: auto; }
+    form.filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); }
+    label.check { flex-direction: row; align-items: center; gap: 6px; color: var(--ink); font-size: 0.88rem; }
+    input[type=text], input[type=number], textarea, select {
+      font: inherit;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 9px;
+      min-width: 180px;
+    }
+    textarea { min-width: min(460px, 100%); min-height: 70px; }
+    button {
+      font: inherit;
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 6px;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+    button:hover { background: #185848; }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.78rem;
+      margin: 0 4px 4px 0;
+    }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .notice { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+    .warn { background: var(--warn-bg); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+    .error { background: var(--error-bg); color: var(--error); border-left: 3px solid var(--error); padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+    .result { border-top: 1px solid var(--line); padding: 14px 0; }
+    .result:first-child { border-top: 0; }
+    .result h3 a { text-decoration: none; }
+    blockquote { margin: 8px 0 0; padding: 8px 12px; background: #fafaf8; border-left: 3px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+    ul.reasons { margin: 6px 0 0 18px; padding: 0; }
+    ul.reasons li { margin-bottom: 3px; }
+    .suggestion { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 10px 0; background: var(--surface); }
+    .suggestion .rank { color: var(--muted); font-size: 0.82rem; }
+    .score { font-variant-numeric: tabular-nums; font-weight: 600; }
+    footer.site { border-top: 1px solid var(--line); background: var(--surface); padding: 18px 20px 26px; color: var(--muted); font-size: 0.82rem; }
+    footer.site ul { margin: 6px 0 0 18px; padding: 0; }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <div class="brand">
+        <a href="/">Current Tech Stack Summary</a>
+        <span class="sub">Collected public job postings → requested skills</span>
+      </div>
+      <nav aria-label="Main">
+        <a href="/" class="{{ 'active' if active_nav == 'overview' else '' }}">Overview</a>
+        <a href="/trends" class="{{ 'active' if active_nav == 'trends' else '' }}">Trends</a>
+        <a href="/jobs" class="{{ 'active' if active_nav == 'jobs' else '' }}">Job search</a>
+        <a href="/learning" class="{{ 'active' if active_nav == 'learning' else '' }}">Learning priorities</a>
+        <a href="/ask" class="{{ 'active' if active_nav == 'ask' else '' }}">Ask</a>
+        <a href="/sample" class="{{ 'active' if active_nav == 'sample' else '' }}">Sample report</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site">
+    <div class="wrap">
+      <strong>About these results</strong>
+      <ul>
+        {% for note in notes %}<li>{{ note }}</li>{% endfor %}
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

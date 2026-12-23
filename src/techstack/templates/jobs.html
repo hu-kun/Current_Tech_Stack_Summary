@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "_macros.html" import filter_fields %}
+{% block title %}Job search · Tech Stack Summary{% endblock %}
+{% block content %}
+<h1>Search postings</h1>
+<p class="muted">
+  Keyword search works before embeddings are indexed; hybrid and semantic modes use passage
+  embeddings when they exist. Skill names are expanded to their aliases (for example RAG ↔
+  retrieval augmented generation).
+</p>
+
+<form class="panel filters" method="get" action="/jobs">
+  <label>Search
+    <input type="text" name="q" value="{{ q }}" placeholder="e.g. RAG pipelines, Kubernetes, evaluations" size="34">
+  </label>
+  <label>Mode
+    <select name="mode">
+      {% for option in modes %}
+      <option value="{{ option }}" {% if mode == option %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Results
+    <input type="number" name="limit" min="1" max="50" value="{{ limit }}">
+  </label>
+  {{ filter_fields(filter_form) }}
+  <button type="submit">Search</button>
+</form>
+
+{% if error %}
+<div class="error">{{ error }}</div>
+{% endif %}
+
+{% if search_result %}
+  <div class="notice">
+    <strong>Scope:</strong> {{ search_result.coverage.postings_in_scope }} postings;
+    {{ search_result.coverage.postings_with_extraction }} with extracted skills;
+    {{ search_result.coverage.embedded_descriptions_in_scope }} descriptions embedded
+    ({{ search_result.coverage.embedding_model or 'no model' }}).
+    Modes used: {{ search_result.modes_used | join(', ') or 'none' }}.
+  </div>
+  {% if search_result.query_skills %}
+  <p class="small muted">Skills named in the query: {{ search_result.query_skills | join(', ') }}.</p>
+  {% endif %}
+  {% for note in search_result.notes %}
+  <div class="warn small">{{ note }}</div>
+  {% endfor %}
+
+  <h2>Results ({{ search_result.results | length }})</h2>
+  {% if not search_result.results %}
+  <p class="muted">No matching postings in the current scope.</p>
+  {% endif %}
+  {% for row in search_result.results %}
+  <article class="result">
+    <h3><a href="{{ row.url }}" rel="noopener noreferrer">{{ row.company }} — {{ row.title }}</a></h3>
+    <p class="small muted">
+      {{ row.location or 'location not stated' }} · first observed {{ row.first_observed_at | date10 }}
+      {% if not row.is_active %} · <span class="badge warn">no longer listed</span>{% endif %}
+    </p>
+    <p>
+      <span class="badge">score {{ '%.2f' | format(row.score) }}</span>
+      {% for match in row.match_types %}<span class="badge">{{ match }}</span>{% endfor %}
+      {% if row.keyword_score is not none %}<span class="badge">keyword {{ '%.2f' | format(row.keyword_score) }}</span>{% endif %}
+      {% if row.semantic_score is not none %}<span class="badge">semantic {{ '%.2f' | format(row.semantic_score) }}</span>{% endif %}
+    </p>
+    {% if row.matched_skills %}
+    <p class="small">
+      Extracted skills matched:
+      {% for item in row.matched_skills %}<span class="badge">{{ item.skill_name }} ({{ item.requirement }})</span>{% endfor %}
+    </p>
+    {% endif %}
+    {% if row.matched_passage %}
+    <blockquote>{{ row.matched_passage.text }}</blockquote>
+    {% endif %}
+  </article>
+  {% endfor %}
+{% else %}
+  <h2>Recently first-observed postings</h2>
+  <p class="small muted">Enter a search above, or browse recent postings in the current scope.</p>
+  {% if recent %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Posting</th><th>Company</th><th>Location</th><th>First observed</th></tr></thead>
+      <tbody>
+        {% for row in recent %}
+        <tr>
+          <td><a href="{{ row.url }}" rel="noopener noreferrer">{{ row.title }}</a>
+            {% if not row.is_active %}<span class="badge warn">no longer listed</span>{% endif %}</td>
+          <td>{{ row.company }}</td>
+          <td>{{ row.location or '—' }}</td>
+          <td>{{ row.first_observed_at | date10 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No postings in the current scope.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

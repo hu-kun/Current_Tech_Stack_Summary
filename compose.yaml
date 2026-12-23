@@ -1,0 +1,39 @@
+services:
+  db:
+    # PostgreSQL with the pgvector extension for semantic retrieval when
+    # pgvector is available. Storage also works without pgvector (Python
+    # cosine fallback), so a plain PostgreSQL instance is acceptable.
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: techstack
+      POSTGRES_USER: techstack
+      POSTGRES_PASSWORD: techstack
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U techstack -d techstack"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    environment:
+      TECHSTACK_DATABASE_URL: postgresql+psycopg://techstack:techstack@db:5432/techstack
+      TECHSTACK_CONFIG: config/boards.yaml
+      TECHSTACK_EMBEDDING_BACKEND: ${TECHSTACK_EMBEDDING_BACKEND:-hashing}
+      TECHSTACK_EMBEDDING_MODEL: ${TECHSTACK_EMBEDDING_MODEL:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      PORT: ${PORT:-8000}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    # Scheduled refresh example (run from cron or a platform scheduler):
+    #   docker compose run --rm app techstack refresh
+
+volumes:
+  pgdata:

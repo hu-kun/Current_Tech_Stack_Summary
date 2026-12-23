@@ -1,0 +1,540 @@
+# Retrieval-evaluation questions with pilot relevance labels.
+#
+# Labels below were added on 2026-12-23 by the assistant after reading the
+# default-sample posting descriptions and extracted skills (Singapore +
+# default AI-engineering title regex, 33 active postings). They are pilot
+# labels, not independent human judgments; refine with a human reviewer
+# and re-run:  uv run techstack evaluate-search --check-answers
+#
+# Each question has an optional `query` used for retrieval (defaults to the
+# question text), an optional `mode` (hybrid, keyword, semantic), and
+# `relevant_postings`: postings a reviewer judged relevant for the question.
+#
+# Label relevant postings using either form:
+#   - source: greenhouse
+#     source_posting_id: "1234567"      # Greenhouse job ID stored by the collector
+#   - url: https://boards.greenhouse.io/<board>/jobs/1234567
+#
+questions:
+  - id: q01
+    question: "Which postings require retrieval-augmented generation (RAG)?"
+    query: "RAG retrieval augmented generation"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5002667101"
+      - source: greenhouse
+        source_posting_id: "5041060101"
+      - source: greenhouse
+        source_posting_id: "5030531101"
+      - source: greenhouse
+        source_posting_id: "5002635101"
+      - source: greenhouse
+        source_posting_id: "5009522101"
+      - source: greenhouse
+        source_posting_id: "8762362002"
+      - source: greenhouse
+        source_posting_id: "4004456201"
+      - source: greenhouse
+        source_posting_id: "4004842201"
+      - source: greenhouse
+        source_posting_id: "7761002003"
+      - source: greenhouse
+        source_posting_id: "7699598003"
+  - id: q02
+    question: "Where is Python required for AI engineering roles?"
+    query: "Python"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5507943008"
+      - source: greenhouse
+        source_posting_id: "5002667101"
+      - source: greenhouse
+        source_posting_id: "5040880101"
+      - source: greenhouse
+        source_posting_id: "5030531101"
+      - source: greenhouse
+        source_posting_id: "5002687101"
+      - source: greenhouse
+        source_posting_id: "5014488101"
+      - source: greenhouse
+        source_posting_id: "5002635101"
+      - source: greenhouse
+        source_posting_id: "5002575101"
+      - source: greenhouse
+        source_posting_id: "5002729101"
+      - source: greenhouse
+        source_posting_id: "5002565101"
+      - source: greenhouse
+        source_posting_id: "4008638201"
+      - source: greenhouse
+        source_posting_id: "4009645201"
+      - source: greenhouse
+        source_posting_id: "4010388201"
+      - source: greenhouse
+        source_posting_id: "4010730201"
+      - source: greenhouse
+        source_posting_id: "4005722201"
+      - source: greenhouse
+        source_posting_id: "4010266201"
+      - source: greenhouse
+        source_posting_id: "4010414201"
+      - source: greenhouse
+        source_posting_id: "7761002003"
+      - source: greenhouse
+        source_posting_id: "7675050003"
+      - source: greenhouse
+        source_posting_id: "7575853003"
+      - source: greenhouse
+        source_posting_id: "7699598003"
+      - source: greenhouse
+        source_posting_id: "8206913003"
+  - id: q03
+    question: "Which AI roles ask for large language model (LLM) experience?"
+    query: "LLM large language models"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5507943008"
+      - source: greenhouse
+        source_posting_id: "5002667101"
+      - source: greenhouse
+        source_posting_id: "5041060101"
+      - source: greenhouse
+        source_posting_id: "5040880101"
+      - source: greenhouse
+        source_posting_id: "5030531101"
+      - source: greenhouse
+        source_posting_id: "5002687101"
+      - source: greenhouse
+        source_posting_id: "5014488101"
+      - source: greenhouse
+        source_posting_id: "5002635101"
+      - source: greenhouse
+        source_posting_id: "5009522101"
+      - source: greenhouse
+        source_posting_id: "5002575101"
+      - source: greenhouse
+        source_posting_id: "5002729101"
+      - source: greenhouse
+        source_posting_id: "5002565101"
+      - source: greenhouse
+        source_posting_id: "8762362002"
+      - source: greenhouse
+        source_posting_id: "4010524201"
+      - source: greenhouse
+        source_posting_id: "4008638201"
+      - source: greenhouse
+        source_posting_id: "4009645201"
+      - source: greenhouse
+        source_posting_id: "4005722201"
+      - source: greenhouse
+        source_posting_id: "4010266201"
+      - source: greenhouse
+        source_posting_id: "4004456201"
+      - source: greenhouse
+        source_posting_id: "4004842201"
+      - source: greenhouse
+        source_posting_id: "7761002003"
+      - source: greenhouse
+        source_posting_id: "6690158003"
+      - source: greenhouse
+        source_posting_id: "7648781003"
+      - source: greenhouse
+        source_posting_id: "7675050003"
+      - source: greenhouse
+        source_posting_id: "7699598003"
+  - id: q04
+    question: "Do postings mention Kubernetes or container orchestration?"
+    query: "Kubernetes Docker containers"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5041060101"
+      - source: greenhouse
+        source_posting_id: "4010524201"
+      - source: greenhouse
+        source_posting_id: "4009645201"
+      - source: greenhouse
+        source_posting_id: "4010388201"
+      - source: greenhouse
+        source_posting_id: "4010730201"
+      - source: greenhouse
+        source_posting_id: "4005722201"
+      - source: greenhouse
+        source_posting_id: "4010266201"
+      - source: greenhouse
+        source_posting_id: "4010414201"
+      - source: greenhouse
+        source_posting_id: "4004456201"
+      - source: greenhouse
+        source_posting_id: "4004842201"
+      - source: greenhouse
+        source_posting_id: "7761002003"
+      - source: greenhouse
+        source_posting_id: "7699598003"
+  - id: q05
+    question: "Which roles require cloud platform experience (AWS, GCP, or Azure)?"
+    query: "AWS GCP Azure cloud"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "8762362002"
+      - source: greenhouse
+        source_posting_id: "4009645201"
+      - source: greenhouse
+        source_posting_id: "4010730201"
+      - source: greenhouse
+        source_posting_id: "4005722201"
+      - source: greenhouse
+        source_posting_id: "4010266201"
+  - id: q06
+    question: "What postings ask for PyTorch or TensorFlow?"
+    query: "PyTorch TensorFlow deep learning"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5025513101"
+      - source: greenhouse
+        source_posting_id: "5002683101"
+      - source: greenhouse
+        source_posting_id: "5002635101"
+      - source: greenhouse
+        source_posting_id: "5002565101"
+      - source: greenhouse
+        source_posting_id: "4008638201"
+      - source: greenhouse
+        source_posting_id: "7675050003"
+  - id: q07
+    question: "Which postings mention vector databases or semantic search?"
+    query: "vector database semantic search embeddings"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5002667101"
+      - source: greenhouse
+        source_posting_id: "5041060101"
+      - source: greenhouse
+        source_posting_id: "5030531101"
+      - source: greenhouse
+        source_posting_id: "5002635101"
+      - source: greenhouse
+        source_posting_id: "7761002003"
+  - id: q08
+    question: "Are there roles focused on AI agents or agentic systems?"
+    query: "AI agents agentic LLM applications"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5002667101"
+      - source: greenhouse
+        source_posting_id: "5041060101"
+      - source: greenhouse
+        source_posting_id: "5030531101"
+      - source: greenhouse
+        source_posting_id: "5002635101"
+      - source: greenhouse
+        source_posting_id: "5002575101"
+      - source: greenhouse
+        source_posting_id: "5002729101"
+      - source: greenhouse
+        source_posting_id: "5002565101"
+      - source: greenhouse
+        source_posting_id: "8762362002"
+      - source: greenhouse
+        source_posting_id: "4009645201"
+      - source: greenhouse
+        source_posting_id: "4010730201"
+      - source: greenhouse
+        source_posting_id: "4005722201"
+      - source: greenhouse
+        source_posting_id: "4010266201"
+      - source: greenhouse
+        source_posting_id: "4004456201"
+      - source: greenhouse
+        source_posting_id: "4004842201"
+      - source: greenhouse
+        source_posting_id: "7761002003"
+      - source: greenhouse
+        source_posting_id: "6690158003"
+      - source: greenhouse
+        source_posting_id: "7675050003"
+      - source: greenhouse
+        source_posting_id: "7699598003"
+  - id: q09
+    question: "Which postings require SQL or data pipeline skills?"
+    query: "SQL data pipelines ETL"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5002687101"
+      - source: greenhouse
+        source_posting_id: "5014488101"
+      - source: greenhouse
+        source_posting_id: "4010524201"
+      - source: greenhouse
+        source_posting_id: "4008638201"
+      - source: greenhouse
+        source_posting_id: "7675050003"
+      - source: greenhouse
+        source_posting_id: "7575853003"
+      - source: greenhouse
+        source_posting_id: "8206913003"
+  - id: q10
+    question: "Which postings mention model evaluation, evaluations, or benchmarking?"
+    query: "evaluation benchmarks model quality"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5002667101"
+      - source: greenhouse
+        source_posting_id: "5041060101"
+      - source: greenhouse
+        source_posting_id: "5040880101"
+      - source: greenhouse
+        source_posting_id: "5009522101"
+      - source: greenhouse
+        source_posting_id: "5002565101"
+      - source: greenhouse
+        source_posting_id: "8762362002"
+      - source: greenhouse
+        source_posting_id: "4008638201"
+      - source: greenhouse
+        source_posting_id: "4009645201"
+      - source: greenhouse
+        source_posting_id: "4010388201"
+      - source: greenhouse
+        source_posting_id: "4010730201"
+      - source: greenhouse
+        source_posting_id: "4005722201"
+      - source: greenhouse
+        source_posting_id: "4010266201"
+      - source: greenhouse
+        source_posting_id: "4010414201"
+      - source: greenhouse
+        source_posting_id: "4004456201"
+      - source: greenhouse
+        source_posting_id: "4004842201"
+      - source: greenhouse
+        source_posting_id: "7648781003"
+      - source: greenhouse
+        source_posting_id: "7675050003"
+  - id: q11
+    question: "What postings ask for MLOps or model deployment experience?"
+    query: "MLOps model deployment serving"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5009522101"
+      - source: greenhouse
+        source_posting_id: "4008638201"
+      - source: greenhouse
+        source_posting_id: "4010730201"
+      - source: greenhouse
+        source_posting_id: "7648781003"
+      - source: greenhouse
+        source_posting_id: "7675050003"
+      - source: greenhouse
+        source_posting_id: "8206913003"
+  - id: q12
+    question: "Which roles mention fine-tuning or training models?"
+    query: "fine-tuning training models"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5041060101"
+      - source: greenhouse
+        source_posting_id: "5040880101"
+      - source: greenhouse
+        source_posting_id: "5002635101"
+      - source: greenhouse
+        source_posting_id: "5009522101"
+      - source: greenhouse
+        source_posting_id: "5002575101"
+      - source: greenhouse
+        source_posting_id: "5002729101"
+      - source: greenhouse
+        source_posting_id: "5002565101"
+      - source: greenhouse
+        source_posting_id: "8762362002"
+      - source: greenhouse
+        source_posting_id: "4010524201"
+      - source: greenhouse
+        source_posting_id: "4008638201"
+      - source: greenhouse
+        source_posting_id: "7648781003"
+  - id: q13
+    question: "Do any postings require prompt engineering?"
+    query: "prompt engineering"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5002667101"
+      - source: greenhouse
+        source_posting_id: "5041060101"
+      - source: greenhouse
+        source_posting_id: "5009522101"
+      - source: greenhouse
+        source_posting_id: "5002575101"
+      - source: greenhouse
+        source_posting_id: "5002729101"
+      - source: greenhouse
+        source_posting_id: "7761002003"
+  - id: q14
+    question: "Which postings mention Java or Go alongside AI work?"
+    query: "Java Go backend services"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5002667101"
+      - source: greenhouse
+        source_posting_id: "5040880101"
+      - source: greenhouse
+        source_posting_id: "5030531101"
+      - source: greenhouse
+        source_posting_id: "5002687101"
+      - source: greenhouse
+        source_posting_id: "5014488101"
+      - source: greenhouse
+        source_posting_id: "4010524201"
+      - source: greenhouse
+        source_posting_id: "4010388201"
+      - source: greenhouse
+        source_posting_id: "4010414201"
+      - source: greenhouse
+        source_posting_id: "4004456201"
+      - source: greenhouse
+        source_posting_id: "4004842201"
+      - source: greenhouse
+        source_posting_id: "7761002003"
+      - source: greenhouse
+        source_posting_id: "7699598003"
+      - source: greenhouse
+        source_posting_id: "8206913003"
+  - id: q15
+    question: "Which roles mention system design or architecture?"
+    query: "system design architecture"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5002667101"
+      - source: greenhouse
+        source_posting_id: "8762362002"
+      - source: greenhouse
+        source_posting_id: "4009645201"
+      - source: greenhouse
+        source_posting_id: "4010730201"
+      - source: greenhouse
+        source_posting_id: "4004456201"
+      - source: greenhouse
+        source_posting_id: "4004842201"
+      - source: greenhouse
+        source_posting_id: "7761002003"
+      - source: greenhouse
+        source_posting_id: "7648781003"
+      - source: greenhouse
+        source_posting_id: "7699598003"
+      - source: greenhouse
+        source_posting_id: "8206913003"
+  - id: q16
+    question: "Which postings mention security or responsible AI?"
+    query: "security responsible AI safety"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5507943008"
+      - source: greenhouse
+        source_posting_id: "5041060101"
+      - source: greenhouse
+        source_posting_id: "5040880101"
+      - source: greenhouse
+        source_posting_id: "5030531101"
+      - source: greenhouse
+        source_posting_id: "5007086101"
+      - source: greenhouse
+        source_posting_id: "4009645201"
+      - source: greenhouse
+        source_posting_id: "4010388201"
+      - source: greenhouse
+        source_posting_id: "4004456201"
+      - source: greenhouse
+        source_posting_id: "4004842201"
+      - source: greenhouse
+        source_posting_id: "7675050003"
+  - id: q17
+    question: "Are there postings about recommendation or search ranking systems?"
+    query: "recommendation ranking search systems"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5025513101"
+      - source: greenhouse
+        source_posting_id: "5002683101"
+      - source: greenhouse
+        source_posting_id: "4010730201"
+  - id: q18
+    question: "Which roles require data engineering or data platform experience?"
+    query: "data engineering Spark Airflow data platform"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5002687101"
+      - source: greenhouse
+        source_posting_id: "5014488101"
+      - source: greenhouse
+        source_posting_id: "8762362002"
+      - source: greenhouse
+        source_posting_id: "4010524201"
+      - source: greenhouse
+        source_posting_id: "4008638201"
+      - source: greenhouse
+        source_posting_id: "4010730201"
+      - source: greenhouse
+        source_posting_id: "8206913003"
+  - id: q19
+    question: "Which postings mention CI/CD or DevOps practices?"
+    query: "CI/CD DevOps testing automation"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "5507943008"
+      - source: greenhouse
+        source_posting_id: "5030531101"
+      - source: greenhouse
+        source_posting_id: "5007086101"
+      - source: greenhouse
+        source_posting_id: "4009645201"
+      - source: greenhouse
+        source_posting_id: "4010730201"
+      - source: greenhouse
+        source_posting_id: "4005722201"
+      - source: greenhouse
+        source_posting_id: "4010266201"
+      - source: greenhouse
+        source_posting_id: "4010388201"
+      - source: greenhouse
+        source_posting_id: "4010414201"
+      - source: greenhouse
+        source_posting_id: "4004456201"
+      - source: greenhouse
+        source_posting_id: "4004842201"
+      - source: greenhouse
+        source_posting_id: "7761002003"
+      - source: greenhouse
+        source_posting_id: "7699598003"
+  - id: q20
+    question: "Which postings are for senior or staff-level AI engineers?"
+    query: "senior staff principal lead AI engineer"
+    relevant_postings:
+      - source: greenhouse
+        source_posting_id: "8762362002"
+      - source: greenhouse
+        source_posting_id: "4008638201"
+      - source: greenhouse
+        source_posting_id: "4009645201"
+      - source: greenhouse
+        source_posting_id: "4010388201"
+      - source: greenhouse
+        source_posting_id: "4010730201"
+      - source: greenhouse
+        source_posting_id: "4005722201"
+      - source: greenhouse
+        source_posting_id: "4010266201"
+      - source: greenhouse
+        source_posting_id: "4004456201"
+      - source: greenhouse
+        source_posting_id: "4004842201"
+      - source: greenhouse
+        source_posting_id: "6690158003"
+      - source: greenhouse
+        source_posting_id: "7648781003"
+      - source: greenhouse
+        source_posting_id: "7675050003"
+      - source: greenhouse
+        source_posting_id: "7575853003"
+      - source: greenhouse
+        source_posting_id: "7699598003"
+      - source: greenhouse
+        source_posting_id: "8206913003"

@@ -1,0 +1,157 @@
+# Pilot hand-labeled extraction set (4 varied Singapore AI-engineering postings).
+# Labeled on 2026-12-23 by the assistant from each posting's description text
+# to measure the skills-v2 pilot extraction. These are pilot labels, not
+# independent human labels; expand toward ~50 varied postings for evaluation.
+version: 1
+labels:
+  - source: greenhouse
+    source_posting_id: "8206913003"
+    company: OKX
+    title: "Staff Engineer, Machine Learning & Data Infrastructure"
+    url: "https://job-boards.greenhouse.io/okx/jobs/8206913003"
+    required_skills:
+      - distributed systems
+      - ML infrastructure
+      - data platforms
+      - model performance optimization
+      - Databricks
+      - Spark
+      - distributed query optimization
+      - model lifecycle
+      - Python
+      - SQL
+      - Java
+      - Scala
+      - Go
+      - C++
+    preferred_skills:
+      - SageMaker
+      - Alibaba Cloud PAI/EAS
+      - ONNX Runtime
+      - TensorRT
+      - Triton
+      - Delta Lake
+      - MLflow
+      - feature stores
+      - Kafka
+      - Flink
+      - low-latency data stores
+      - fraud detection
+      - financial risk systems
+    notes: Required qualifications and helpful-experience sections are explicit.
+
+  - source: greenhouse
+    source_posting_id: "4005722201"
+    company: GovTech
+    title: "Senior/ Software Engineer, AI Programme"
+    url: "https://jobs.careers.gov.sg/jobs/greenhouse/4005722201?gh_jid=4005722201"
+    required_skills:
+      - TypeScript
+      - Python
+      - React
+      - Node
+      - PostgreSQL
+      - AWS
+      - containers
+      - CI/CD
+      - infrastructure as code
+      - Terraform
+      - authentication
+      - authorisation
+      - data handling
+      - LLM APIs
+      - tool calling
+      - retrieval
+      - agentic workflows
+      - agentic development tools
+      - Claude Code
+      - Codex
+      - Cursor
+    preferred_skills:
+      - evaluation harnesses
+      - MCP server authoring
+      - streaming protocols
+      - SSE
+      - WebSockets
+      - managed agent runtimes
+      - Kubernetes
+      - observability stacks
+      - public sector work
+    notes: >-
+      "What we are looking for" skills are required; everything after
+      "Useful, but genuinely not expected" is preferred. Duty-level phrases
+      such as tool orchestration and memory management are not labeled.
+
+  - source: greenhouse
+    source_posting_id: "5002667101"
+    company: Binance
+    title: "AI Agent  Engineer"
+    url: "https://job-boards.eu.greenhouse.io/binance/jobs/5002667101"
+    required_skills:
+      - Java
+      - Python
+      - microservices
+      - prompt engineering
+      - RAG
+      - vector retrieval
+      - function calling
+      - caching
+      - message queues
+      - databases
+      - service governance
+      - system design
+      - data analysis
+      - troubleshooting
+    preferred_skills:
+      - AI search
+      - financial information retrieval
+      - token research
+      - trading products
+      - market analysis
+      - quantitative tools
+      - strategy platforms
+      - agent platforms
+      - A/B testing
+      - evaluation datasets
+      - Redis
+      - Kafka
+      - Elasticsearch
+      - vector databases
+    notes: Qualifications plus core responsibilities; "Preferred Qualifications" are preferred.
+
+  - source: greenhouse
+    source_posting_id: "5030531101"
+    company: Binance
+    title: "AI Security Engineer (APAC Remote)"
+    url: "https://job-boards.eu.greenhouse.io/binance/jobs/5030531101"
+    required_skills:
+      - LLM applications
+      - multi-agent systems
+      - prompt injection
+      - AI supply-chain attacks
+      - threat modeling
+      - CI/CD
+      - vector databases
+      - cloud-native AI infrastructure
+      - AI red-teaming
+      - application security
+      - cloud security
+      - IAM
+      - endpoint security
+      - detection engineering
+      - secure software development
+      - Python
+      - Go
+      - Java
+      - Rust
+      - LLM architectures
+      - agent orchestration
+      - tool calling
+      - RAG
+      - model APIs
+      - AI development frameworks
+      - data leakage
+      - insecure tool usage
+      - agent privilege escalation
+    preferred_skills: []
+    notes: No preferred section; responsibilities and "What We're Looking For" are required.

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% from "_macros.html" import filter_fields, skill_table, sample_summary %}
+{% block title %}Overview · Tech Stack Summary{% endblock %}
+{% block content %}
+<h1>Skills requested in collected job postings</h1>
+<p class="muted">
+  AI engineering roles in Singapore are the default example filter; adjust the filters below.
+  All numbers describe the postings collected by this service.
+</p>
+
+<form class="panel filters" method="get" action="/">
+  {{ filter_fields(filter_form) }}
+  <button type="submit">Apply filters</button>
+</form>
+
+{% if report.sample.deduplicated_postings_total == 0 %}
+<div class="warn">
+  No postings match the current filters. Run <code>techstack collect</code> and adjust the filters,
+  or view the <a href="/sample">sample report</a>.
+</div>
+{% endif %}
+
+<div class="stats">
+  <div class="stat">
+    <div class="value">{{ report.sample.deduplicated_postings_total }}</div>
+    <div class="label">Comparable postings (denominator after duplicate groups)</div>
+  </div>
+  <div class="stat">
+    <div class="value">{{ report.sample.extracted_postings }} / {{ report.denominator.postings }}</div>
+    <div class="label">Extraction coverage ({{ report.sample.missing_extractions }} missing)</div>
+  </div>
+  <div class="stat">
+    <div class="value">{{ report.sample.postings_included }}</div>
+    <div class="label">Postings in sample (status filter applied)</div>
+  </div>
+  <div class="stat">
+    <div class="value">{{ report.sample.observation_period.first_observed_at | date10 }}</div>
+    <div class="label">Observation period starts (to {{ report.sample.observation_period.last_observed_at | date10 }})</div>
+  </div>
+</div>
+
+{% if latest_run %}
+<p class="small muted">
+  Latest collection run #{{ latest_run.id }}: <strong>{{ latest_run.status }}</strong>
+  ({{ latest_run.boards_succeeded }}/{{ latest_run.boards_configured }} boards succeeded,
+  {{ latest_run.postings_fetched }} postings fetched, started {{ latest_run.started_at }}).
+  {{ total_active }} postings are currently listed across all boards.
+</p>
+{% else %}
+<p class="small muted">No collection runs recorded yet. {{ total_active }} postings are stored.</p>
+{% endif %}
+
+<h2>Top requested skills</h2>
+{{ sample_summary(report) }}
+{{ skill_table(report.skills) }}
+
+<h2>Trend by first-observed {{ report.trend.period }}</h2>
+{% if report.trend.periods %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>Period</th>
+      <th class="num">Postings</th>
+      <th class="num">Extracted</th>
+      <th class="num">Missing</th>
+      <th>Coverage flags</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for period in report.trend.periods %}
+    <tr>
+      <td>{{ period.period }}</td>
+      <td class="num">{{ period.postings }}</td>
+      <td class="num">{{ period.extracted_postings }}</td>
+      <td class="num">{{ period.missing_extractions }}</td>
+      <td>
+        {% if period.collection_failures %}<span class="badge warn">collection failures: {{ period.collection_failures }}</span>{% endif %}
+        {% if period.sparse_coverage %}<span class="badge warn">sparse coverage</span>{% endif %}
+        {% if not period.collection_failures and not period.sparse_coverage %}<span class="muted small">ok ({{ period.successful_board_fetches }} board fetches)</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="small muted">See <a href="/trends">Trends</a> for per-period skill shares and role/location breakdowns.</p>
+{% else %}
+<p class="muted">No trend periods yet.</p>
+{% endif %}
+
+<h2>Sample by location and role</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Group</th><th class="num">Postings</th><th class="num">Extracted</th><th class="num">Missing</th></tr></thead>
+  <tbody>
+    {% for group in report.breakdowns.by_location %}
+    <tr>
+      <td>{{ group.name }}</td>
+      <td class="num">{{ group.postings }}</td>
+      <td class="num">{{ group.extracted_postings }}</td>
+      <td class="num">{{ group.missing_extractions }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="table-wrap" style="margin-top:12px">
+<table>
+  <thead><tr><th>Extracted role</th><th class="num">Postings</th><th class="num">Extracted</th><th class="num">Missing</th></tr></thead>
+  <tbody>
+    {% for group in report.breakdowns.by_role %}
+    <tr>
+      <td>{{ group.name }}</td>
+      <td class="num">{{ group.postings }}</td>
+      <td class="num">{{ group.extracted_postings }}</td>
+      <td class="num">{{ group.missing_extractions }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<p style="margin-top:22px">
+  <a href="/jobs">Search postings</a> ·
+  <a href="/learning">Compare your skills</a> ·
+  <a href="/ask">Ask a question</a> ·
+  <a href="/sample">Sample report</a>
+</p>
+{% endblock %}

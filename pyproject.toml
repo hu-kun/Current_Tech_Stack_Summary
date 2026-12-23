@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "techstack-portal"
+version = "0.1.0"
+description = "Collect public job postings and report requested skills (first release: AI engineering roles in Singapore)."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "alembic>=1.13",
+    "fastapi>=0.115",
+    "httpx>=0.27",
+    "jinja2>=3.1",
+    "numpy>=1.26",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.7",
+    "python-dotenv>=1.0",
+    "PyYAML>=6.0",
+    "SQLAlchemy>=2.0",
+    "uvicorn>=0.30",
+]
+
+[project.optional-dependencies]
+# Pretrained local embedding backend for semantic search. The default
+# "hashing" backend needs no extra download; install this extra to use a
+# sentence-transformers model (for example BAAI/bge-small-en-v1.5).
+embeddings = [
+    "sentence-transformers>=2.7",
+]
+
+[dependency-groups]
+dev = [
+    "pgserver>=0.1.4",
+    "pytest>=8.0",
+]
+
+[project.scripts]
+techstack = "techstack.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+techstack = ["templates/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
