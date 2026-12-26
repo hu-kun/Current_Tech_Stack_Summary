@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Blind review · Replay · Tech Stack Summary{% endblock %}
+{% block content %}
+<h1>Blind replay review worksheet</h1>
+<div class="warn" role="status">
+  <strong>No model predictions are shown here.</strong>
+  Read the posting text and fill the blank fields yourself. This synthetic
+  fixture ({{ review_status }}) is not human-labeled ground truth.
+</div>
+<p class="small muted">{{ provenance }}</p>
+<p class="small">
+  <a href="/replay">Back to replay</a> ·
+  Instructions: label explicit required skills under <code>required_skills</code>,
+  preferences/plus/bonus wording under <code>preferred_skills</code>, and record
+  evidence or ambiguity in <code>notes</code>. If a skill is in both lists, keep
+  it under <code>required_skills</code>.
+</p>
+
+<article class="panel" id="blind-job">
+  <h2>#{{ job.posting_id }} {{ job.company }} — {{ job.title }}</h2>
+  <ul class="small">
+    <li><strong>posting_id:</strong> {{ job.posting_id }}</li>
+    <li><strong>company:</strong> {{ job.company }}</li>
+    <li><strong>title:</strong> {{ job.title }}</li>
+    <li><strong>location:</strong> {{ job.location or '' }}</li>
+    <li><strong>url:</strong> <a href="{{ job.url }}" rel="noopener noreferrer" target="_blank">{{ job.url }}</a></li>
+    <li><strong>cohort:</strong> {{ job.cohort }}</li>
+  </ul>
+  <div class="panel">
+    <h3>Human labels (fill in)</h3>
+    <pre class="small">required_skills:
+
+preferred_skills:
+
+notes:</pre>
+  </div>
+  <h3>Description</h3>
+  <pre style="white-space:pre-wrap">{{ job.description }}</pre>
+</article>
+{% endblock %}

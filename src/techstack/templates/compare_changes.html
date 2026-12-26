@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Weekly changes · Skill Lab · Tech Stack Summary{% endblock %}
+{% block content %}
+<h1>Weekly change view</h1>
+<p class="small muted">
+  Compares adjacent published snapshots for scope <strong>{{ changes.scope_id }}</strong>
+  ({{ changes.scope_label }}). New listings, removals, edited requirements and
+  methodology changes are kept separate; incompatible methodology versions are
+  never compared as requirement edits.
+</p>
+<p class="small"><a href="/compare?mode=sample">Compare sample mode</a> · <a href="/compare">Back to compare</a></p>
+
+{% if changes.synthetic %}
+<div class="warn" id="changes-synthetic-banner" role="status">
+  <strong>Synthetic demo data.</strong>
+  Fixture <code>{{ changes.fixture_id or 'unknown' }}</code> ·
+  provenance <code>{{ changes.provenance_code }}</code>.
+  {{ changes.provenance_note }}
+</div>
+{% endif %}
+
+{% if changes.insufficient_history %}
+<div class="panel" id="changes-insufficient">
+  <h2>Insufficient history</h2>
+  <p>{{ changes.notes | join(' ') }}</p>
+  {% if changes.newer_snapshot %}
+  <p class="small muted">
+    Latest published snapshot: #{{ changes.newer_snapshot.snapshot_id }}
+    ({{ changes.newer_snapshot.observed_at_utc }}).
+  </p>
+  {% else %}
+  <p class="small muted">No published snapshots exist for this scope yet.</p>
+  {% endif %}
+</div>
+{% else %}
+<div class="panel" id="changes-snapshots">
+  <h2>Snapshots compared</h2>
+  <p>
+    Older: <strong>#{{ changes.older_snapshot.snapshot_id }}</strong>
+    ({{ changes.older_snapshot.observed_at_utc }}) →
+    Newer: <strong>#{{ changes.newer_snapshot.snapshot_id }}</strong>
+    ({{ changes.newer_snapshot.observed_at_utc }})
+  </p>
+  {% if changes.methodology_changes %}
+  <div class="warn" id="methodology-change">
+    <strong>Methodology change.</strong> Requirement differences are withheld
+    because pinned methodology differs:
+    <ul>
+      {% for change in changes.methodology_changes %}
+      <li><code>{{ change.field }}</code>: {{ change.older }} → {{ change.newer }}</li>
+      {% endfor %}
+    </ul>
+    <p class="small">{{ changes.notes | join(' ') }}</p>
+  </div>
+  {% else %}
+  <p class="small muted">Compatible pinned scope, extractor, model, vocabulary and dedup versions.</p>
+  <div class="stats">
+    <div class="stat"><div class="value">{{ changes.counts.new_listings }}</div><div class="label">New listings</div></div>
+    <div class="stat"><div class="value">{{ changes.counts.removals }}</div><div class="label">Removals</div></div>
+    <div class="stat"><div class="value">{{ changes.counts.edited_requirements }}</div><div class="label">Edited requirements</div></div>
+  </div>
+  {% endif %}
+</div>
+
+{% if changes.compatible %}
+<section class="panel" id="new-listings">
+  <h2>New listings ({{ changes.new_listings | length }})</h2>
+  <ul>
+    {% for item in changes.new_listings %}
+    <li>#{{ item.posting_id }} {{ item.company }} — {{ item.title }}
+      ({{ item.location or 'location not stated' }})
+      <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">source</a></li>
+    {% else %}
+    <li class="muted">No new listings.</li>
+    {% endfor %}
+  </ul>
+</section>
+<section class="panel" id="removals">
+  <h2>Removals ({{ changes.removals | length }})</h2>
+  <ul>
+    {% for item in changes.removals %}
+    <li>#{{ item.posting_id }} {{ item.company }} — {{ item.title }}
+      ({{ item.location or 'location not stated' }})
+      <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">source</a></li>
+    {% else %}
+    <li class="muted">No removals.</li>
+    {% endfor %}
+  </ul>
+</section>
+<section class="panel" id="edited-requirements">
+  <h2>Edited requirements ({{ changes.edited_requirements | length }})</h2>
+  {% for item in changes.edited_requirements %}
+  <article class="result">
+    <h3>#{{ item.posting_id }} {{ item.company }} — {{ item.title }}</h3>
+    <p class="small"><a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.url }}</a></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Before</th><th>After</th></tr></thead>
+        <tbody><tr>
+          <td class="small">
+            {% for group in item.before.required_groups %}
+            Required: {{ group.alternatives | join(' OR ') }}<br>
+            {% endfor %}
+            Preferred: {{ item.before.preferred_skills | join(', ') or 'none' }}
+          </td>
+          <td class="small">
+            {% for group in item.after.required_groups %}
+            Required: {{ group.alternatives | join(' OR ') }}<br>
+            {% endfor %}
+            Preferred: {{ item.after.preferred_skills | join(', ') or 'none' }}
+          </td>
+        </tr></tbody>
+      </table>
+    </div>
+  </article>
+  {% else %}
+  <p class="muted">No requirement edits on common postings.</p>
+  {% endfor %}
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "_macros.html" import filter_fields %}
+{% block title %}Ask · Tech Stack Summary{% endblock %}
+{% block content %}
+<h1>Ask about the collected postings</h1>
+<p class="muted">
+  Questions are routed to skill counts (SQL-backed), first-observed-period trends, and posting
+  retrieval. Answers use the computed evidence and link to sources; when the evidence is
+  insufficient, the answer says so and shows coverage. Without the optional LLM summary, the
+  answer is built directly from the tool output and no model is called.
+</p>
+
+<form class="panel filters" method="post" action="/ask">
+  <label>Question
+    <input type="text" name="q" value="{{ q }}" size="52" placeholder="e.g. How many postings require Python?">
+  </label>
+  <label>Postings retrieved
+    <input type="number" name="limit" min="1" max="20" value="{{ limit }}">
+  </label>
+  {{ filter_fields(filter_form) }}
+  <label class="check">
+    <input type="checkbox" name="llm" {% if llm %}checked{% endif %}>
+    Summarize with DeepSeek (uses API key if configured)
+  </label>
+  <button type="submit">Ask</button>
+</form>
+
+{% if llm_note %}<div class="warn small">{{ llm_note }}</div>{% endif %}
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+{% if result %}
+  <div class="panel">
+    <div class="small muted">Intent: {{ result.intent }} · answer source: {{ result.answer_source }}</div>
+    <h2 style="margin-top:8px">Answer</h2>
+    <p>{{ result.answer }}</p>
+    {% if result.insufficient_evidence %}
+    <div class="warn small">The available evidence is not sufficient to give a complete answer. See coverage below.</div>
+    {% endif %}
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="value">{{ result.coverage.denominator_postings }}</div>
+      <div class="label">Comparable postings (denominator)</div>
+    </div>
+    <div class="stat">
+      <div class="value">{{ result.coverage.extracted_postings }} / {{ result.coverage.denominator_postings }}</div>
+      <div class="label">Extracted postings ({{ result.coverage.missing_extractions }} missing)</div>
+    </div>
+    <div class="stat">
+      <div class="value">{{ result.coverage.trend_periods }}</div>
+      <div class="label">Observed trend periods</div>
+    </div>
+    <div class="stat">
+      <div class="value">{{ result.coverage.embedded_descriptions_in_scope }}</div>
+      <div class="label">Descriptions embedded in scope</div>
+    </div>
+  </div>
+
+  <h2>Sources</h2>
+  {% if result.citations %}
+  <ol>
+    {% for citation in result.citations %}
+    <li>
+      <a href="{{ citation.url }}" rel="noopener noreferrer">{{ citation.company }} — {{ citation.title }}</a>
+      <span class="small muted">({{ citation.location or 'location not stated' }})</span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="muted">No source postings were retrieved for this question.</p>
+  {% endif %}
+
+  <h2>Retrieved evidence</h2>
+  {% if result.evidence.postings %}
+    {% for row in result.evidence.postings %}
+    <article class="result">
+      <h3><a href="{{ row.url }}" rel="noopener noreferrer">{{ row.company }} — {{ row.title }}</a></h3>
+      <p class="small muted">
+        {{ row.location or 'location not stated' }} · score {{ '%.2f' | format(row.score) }}
+        · {{ row.match_types | join(', ') or 'no match type' }}
+      </p>
+      {% if row.matched_passage %}
+      <blockquote>{{ row.matched_passage.text }}</blockquote>
+      {% endif %}
+      {% if row.matched_skills %}
+      <p class="small">
+        {% for item in row.matched_skills %}<span class="badge">{{ item.skill_name }} ({{ item.requirement }})</span>{% endfor %}
+      </p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  {% else %}
+  <p class="muted">No posting passages matched this question.</p>
+  {% endif %}
+
+  {% if result.notes %}
+  <h2>Notes and coverage caveats</h2>
+  <ul class="small muted">
+    {% for note in result.notes %}<li>{{ note }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+{% else %}
+  <div class="panel">
+    <h3>Example questions</h3>
+    <ul>
+      <li><form method="post" action="/ask" class="inline-form"><input type="hidden" name="q" value="How many postings require Python?"><button type="submit" class="link-button">How many postings require Python?</button></form></li>
+      <li><form method="post" action="/ask" class="inline-form"><input type="hidden" name="q" value="What are the most common skills?"><button type="submit" class="link-button">What are the most common skills?</button></form></li>
+      <li><form method="post" action="/ask" class="inline-form"><input type="hidden" name="q" value="How has the share of RAG changed over time?"><button type="submit" class="link-button">How has the share of RAG changed over time?</button></form></li>
+      <li><form method="post" action="/ask" class="inline-form"><input type="hidden" name="q" value="Show me postings about retrieval pipelines"><button type="submit" class="link-button">Show me postings about retrieval pipelines</button></form></li>
+    </ul>
+  </div>
+{% endif %}
+{% endblock %}

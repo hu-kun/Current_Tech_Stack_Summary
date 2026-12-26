@@ -1,0 +1,72 @@
+{% macro filter_fields(filter_form) %}
+<label>Location substring
+  <input type="text" name="location" value="{{ filter_form.location }}" placeholder="blank = all locations">
+</label>
+<label>Title regex
+  <input type="text" name="role_regex" value="{{ filter_form.role_regex }}" placeholder="blank = all titles">
+</label>
+<label>Company
+  <input type="text" name="company" value="{{ filter_form.company }}" placeholder="exact name, blank = all">
+</label>
+<label class="check">
+  <input type="checkbox" name="include_inactive" {% if filter_form.include_inactive %}checked{% endif %}>
+  Include no-longer-listed postings
+</label>
+{% endmacro %}
+
+{% macro skill_table(skills) %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>Skill</th>
+      <th class="num">Required</th>
+      <th class="num">Req. share</th>
+      <th class="num">Preferred</th>
+      <th class="num">Pref. share</th>
+      <th class="num">Any share</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in skills %}
+    <tr>
+      <td>{{ row.skill_name }}</td>
+      <td class="num">{{ row.required_count }}</td>
+      <td class="num">{{ row.required_share | pct }}</td>
+      <td class="num">{{ row.preferred_count }}</td>
+      <td class="num">{{ row.preferred_share | pct }}</td>
+      <td class="num">{{ row.any_share | pct }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">No extracted skills in this group yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endmacro %}
+
+{% macro example_links(item) %}
+{% if item.required_examples or item.preferred_examples %}
+<p class="small muted" style="margin-top:6px"><strong>Example postings</strong></p>
+<ul class="small">
+  {% for example in item.required_examples[:3] %}
+  <li><a href="{{ example.url }}" rel="noopener noreferrer">{{ example.company }} — {{ example.title }}</a>
+    <span class="muted">({{ example.location or 'location not stated' }}; required)</span></li>
+  {% endfor %}
+  {% for example in item.preferred_examples[:3] %}
+  <li><a href="{{ example.url }}" rel="noopener noreferrer">{{ example.company }} — {{ example.title }}</a>
+    <span class="muted">({{ example.location or 'location not stated' }}; preferred)</span></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+
+{% macro sample_summary(report) %}
+<p class="small muted" style="margin-top:-6px">
+  Comparable postings (after duplicate groups): <strong>{{ report.sample.deduplicated_postings_total }}</strong>;
+  extracted: <strong>{{ report.sample.extracted_postings }}</strong>
+  ({{ report.sample.missing_extractions }} missing, counted in the denominator as not mentioning the skill);
+  observation period: {{ report.sample.observation_period.first_observed_at | date10 }}
+  → {{ report.sample.observation_period.last_observed_at | date10 }}.
+</p>
+{% endmacro %}

@@ -1,0 +1,199 @@
+# Public-safe synthetic fixture for the Skill Lab replay view.
+# This is NOT human-labeled ground truth, NOT live model output, and NOT
+# current US demand. It exists only to demonstrate replay metrics and a
+# disagreement drilldown with reproducible inputs.
+version: 1
+provenance: >-
+  Synthetic public-safe demonstration fixture for the Skill Lab replay view.
+  It is not human-labeled ground truth, not live model output, and not current
+  US market demand.
+provenance_type: synthetic_demo_fixture
+review_status: synthetic_fixture_not_human_labels
+assistant_assisted_pilot_note: >-
+  The earlier Singapore pilot labels are assistant-assisted and provisional;
+  they are excluded from this public fixture and are not human review.
+vocabulary: evaluation/skill_vocabulary.yaml
+profile:
+  - Python
+  - SQL
+cohorts:
+  - DE
+  - AI
+jobs:
+  - posting_id: R1
+    company: Sample Data Co
+    duplicate_family: family-r1
+    title: Data Engineer
+    location: San Francisco, CA
+    url: https://example.test/replay/r1
+    cohort: DE
+    description: >-
+      We require SQL and Python. Docker is a plus.
+    required_groups:
+      - [SQL]
+      - [Python]
+    preferred_skills:
+      - Docker
+  - posting_id: R2
+    company: Sample AI Co
+    duplicate_family: family-r2
+    title: Applied AI Engineer
+    location: New York, NY
+    url: https://example.test/replay/r2
+    cohort: AI
+    description: >-
+      Candidates must know Python or Java. Experience with RAG is preferred.
+    required_groups:
+      - [Python, Java]
+    preferred_skills:
+      - RAG
+  - posting_id: R3
+    company: Sample Platform Co
+    duplicate_family: family-r3
+    title: Data Platform Engineer
+    location: Remote - US
+    url: https://example.test/replay/r3
+    cohort: DE
+    description: >-
+      SQL and Docker are required. Kafka is preferred. You will document data
+      contracts for downstream teams.
+    required_groups:
+      - [SQL]
+      - [Docker]
+    preferred_skills:
+      - Kafka
+  - posting_id: R4
+    company: Sample Data Co
+    duplicate_family: family-r1
+    title: AI Engineer
+    location: Austin, TX
+    url: https://example.test/replay/r4
+    cohort: AI
+    description: >-
+      Python and RAG are required for this role.
+    required_groups:
+      - [Python]
+      - [RAG]
+    preferred_skills: []
+  - posting_id: R5
+    company: Sample AI Co
+    duplicate_family: family-r2
+    title: AI Engineer
+    location: Seattle, WA
+    url: https://example.test/replay/r5
+    cohort: AI
+    description: >-
+      SQL is required for analytics reporting.
+    required_groups:
+      - [SQL]
+    preferred_skills: []
+versions:
+  - version: baseline-skills-v3-demo
+    model: simulated-baseline
+    prompt_version: skills-v3
+    provenance: >-
+      Simulated baseline predictions for this synthetic fixture; not a live
+      model run or measured production performance.
+    predictions:
+      R1:
+        extracted: true
+        required_groups:
+          - [SQL]
+          - [Python]
+        preferred_skills: [Docker]
+        evidence:
+          - {skill: SQL, kind: required, quote: "require SQL"}
+          - {skill: Python, kind: required, quote: "and Python"}
+          - {skill: Docker, kind: preferred, quote: "Docker is a plus"}
+      R2:
+        extracted: true
+        required_groups:
+          - [Python]
+          - [RAG]
+        preferred_skills: []
+        evidence:
+          - {skill: Python, kind: required, quote: "Python or Java"}
+          - {skill: RAG, kind: required, quote: "RAG is preferred"}
+      R3:
+        extracted: true
+        required_groups:
+          - [SQL]
+          - [Docker]
+          - [Kafka]
+        preferred_skills: []
+        evidence:
+          - {skill: SQL, kind: required, quote: "SQL and Docker are required"}
+          - {skill: Docker, kind: required, quote: "SQL and Docker are required"}
+          - {skill: Kafka, kind: required, quote: "Kafka is preferred"}
+      R4:
+        extracted: true
+        required_groups:
+          - [Python]
+        preferred_skills: []
+        evidence:
+          - {skill: Python, kind: required, quote: "Python and RAG are required"}
+      R5:
+        extracted: false
+        abstained: true
+        abstain_reason: skipped as too short
+        required_groups: []
+        preferred_skills: []
+        evidence: []
+  - version: qualification-v1-demo
+    model: simulated-qualification
+    prompt_version: qualification-v1
+    provenance: >-
+      Simulated qualification-focused predictions for this synthetic fixture;
+      not a live model run or measured production performance.
+    predictions:
+      R1:
+        extracted: true
+        required_groups:
+          - [SQL]
+          - [Python]
+        preferred_skills: [Docker]
+        evidence:
+          - {skill: SQL, kind: required, quote: "require SQL"}
+          - {skill: Python, kind: required, quote: "and Python"}
+          - {skill: Docker, kind: preferred, quote: "Docker is a plus"}
+      R2:
+        extracted: true
+        required_groups:
+          - [Python, Java]
+        preferred_skills: [RAG]
+        evidence:
+          - {skill: Python, kind: required, quote: "Python or Java"}
+          - {skill: Java, kind: required, quote: "Python or Java"}
+          - {skill: RAG, kind: preferred, quote: "RAG is preferred"}
+      R3:
+        extracted: true
+        required_groups:
+          - [SQL]
+          - [Docker]
+        preferred_skills: [Kafka]
+        duties:
+          - Data documentation
+        examples:
+          - Snowflake
+        evidence:
+          - {skill: SQL, kind: required, quote: "SQL and Docker are required"}
+          - {skill: Docker, kind: required, quote: "SQL and Docker are required"}
+          - {skill: Kafka, kind: preferred, quote: "Kafka is preferred"}
+          - {skill: Data documentation, kind: duty, quote: "document data contracts"}
+          - {skill: Snowflake, kind: example, quote: "downstream teams"}
+      R4:
+        extracted: true
+        required_groups:
+          - [Python]
+          - [RAG]
+        preferred_skills: []
+        evidence:
+          - {skill: Python, kind: required, quote: "Python and RAG are required"}
+          - {skill: RAG, kind: required, quote: "Python and RAG are required"}
+      R5:
+        extracted: true
+        required_groups:
+          - [SQL]
+        preferred_skills: []
+        evidence:
+          - {skill: SQL, kind: required, quote: "SQL is required"}

@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+{% block title %}Compare · Skill Lab · Tech Stack Summary{% endblock %}
+{% block head %}
+<style>
+  .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .compare-controls .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .button-secondary {
+    display: inline-block;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--surface);
+  }
+  .button-secondary:hover { background: var(--accent-soft); color: var(--accent); }
+  .trial-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 6px 12px;
+    border: 0;
+    padding: 0;
+    margin: 10px 0;
+  }
+  .trial-grid legend { font-size: 0.82rem; color: var(--muted); padding: 0; margin-bottom: 4px; }
+  .job-card[hidden] { display: none; }
+  .requirement-groups { margin-top: 8px; }
+  .requirement-groups summary { cursor: pointer; font-weight: 600; }
+  .compare-grid, .job-card, .panel { min-width: 0; }
+  .coverage-list { margin: 6px 0 0 18px; padding: 0; }
+  .compare-form label { margin-bottom: 6px; }
+  @media (max-width: 720px) {
+    .compare-grid { grid-template-columns: 1fr; }
+    input[type=text], textarea, select { min-width: 0; width: 100%; }
+    label { align-items: stretch; }
+  }
+</style>
+{% endblock %}
+{% block content %}
+<h1>Skill Lab compare</h1>
+{% if empty %}
+<div class="panel" id="compare-empty-state">
+  <h2>No published snapshot data is available yet</h2>
+  <p>
+    Build and publish a local snapshot first, or explore the public-safe synthetic
+    sample mode. No private postings or profile data are shown here.
+  </p>
+  <p>
+    <a class="button-secondary" href="/compare?mode=sample">Open synthetic sample mode</a>
+  </p>
+  <p class="small muted">
+    Command: <code>uv run techstack snapshot build --scope us_de_ai</code>
+  </p>
+</div>
+{% else %}
+{% if sample_mode %}
+<div class="warn" id="sample-mode-banner" role="status">
+  <strong>Sample mode.</strong> {{ dataset.provenance }}
+  Fixture <code>{{ dataset.fixture_id }}</code> · provenance <code>{{ dataset.provenance_code }}</code>.
+</div>
+{% elif dataset.synthetic %}
+<div class="warn" id="synthetic-mode-banner" role="status">
+  <strong>Synthetic demo snapshot {{ dataset.snapshot_id }}.</strong>
+  Fixture <code>{{ dataset.fixture_id }}</code> · provenance <code>{{ dataset.provenance_code }}</code>.
+  {{ dataset.provenance }}
+</div>
+{% else %}
+<div class="notice" id="snapshot-mode-banner" role="status">
+  <strong>Published snapshot {{ dataset.snapshot_id }}.</strong>
+  Scope: {{ dataset.scope_label }}. Observed: {{ dataset.observed_at_utc or 'unknown' }}.
+  State: {{ dataset.state }}.
+</div>
+{% endif %}
+
+<section class="panel" id="snapshot-coverage">
+  <h2>Sample, freshness and coverage</h2>
+  <p class="small">
+    <strong>{{ dataset.label }}</strong> · {{ dataset.scope_label }} ·
+    scope version {{ dataset.scope_version }} ·
+    extractor {{ dataset.extractor_version }} / {{ dataset.model }} ·
+    vocabulary {{ dataset.vocabulary_hash }} ·
+    freshness: {{ dataset.freshness }}
+  </p>
+  <ul class="coverage-list small">
+    <li>Data mode: <strong>{{ dataset.data_mode }}</strong> ·
+      synthetic: <strong>{{ 'yes' if dataset.synthetic else 'no' }}</strong> ·
+      provenance: <code>{{ dataset.provenance_code }}</code>
+      {% if dataset.fixture_id %} · fixture: <code>{{ dataset.fixture_id }}</code>{% endif %}</li>
+    <li>Postings in fixture/snapshot: <strong>{{ dataset.coverage.postings_total }}</strong></li>
+    <li>Deduplicated members: <strong>{{ dataset.coverage.members_total }}</strong></li>
+    <li>Cohorts: <strong>{{ dataset.cohorts | join(' and ') }}</strong>
+      {% if dataset.coverage.scorable_by_cohort %}
+      · scorable: {% for name, count in dataset.coverage.scorable_by_cohort.items() %}{{ name }} {{ count }}{% if not loop.last %}, {% endif %}{% endfor %}
+      {% endif %}
+      · combined union scorable: <strong>{{ dataset.coverage.combined_scorable }}</strong>
+    </li>
+    <li>Missing extraction: <strong>{{ dataset.coverage.missing_extraction }}</strong>
+      (kept separate from zero gain)</li>
+    <li class="muted">{{ dataset.coverage.extraction_coverage_note }}</li>
+    <li class="muted">{{ dataset.source_publication_note }}</li>
+  </ul>
+</section>
+
+<form method="post" action="/compare" class="panel compare-controls compare-form" id="compare-form">
+  {% if sample_mode %}
+  <input type="hidden" name="mode" value="sample">
+  {% elif snapshot_id_param %}
+  <input type="hidden" name="snapshot_id" value="{{ snapshot_id_param }}">
+  {% endif %}
+  <label for="reported">Reported skills (demonstrated; comma-separated)
+    <textarea id="reported" name="reported" rows="2" placeholder="e.g. Python, SQL">{{ reported_text }}</textarea>
+  </label>
+  <fieldset class="trial-grid">
+    <legend>Hypothetical trial skills (choose zero to two)</legend>
+    {% for choice in candidate_choices %}
+    <label class="check" for="trial-{{ loop.index }}">
+      <input type="checkbox" id="trial-{{ loop.index }}" name="trial" value="{{ choice.name }}"
+        {% if choice.key in selected_trial_keys %}checked{% endif %}>
+      {{ choice.name }}
+    </label>
+    {% endfor %}
+  </fieldset>
+  <div class="actions">
+    <button type="submit" name="apply" value="1">Update comparison</button>
+    <button type="submit" name="find_pair" value="1">Find balanced pair</button>
+    <a class="button-secondary" href="{{ reset_url }}" id="reset-link">Reset</a>
+  </div>
+  <label class="check">
+    <input type="checkbox" id="changed-only" name="changed_only" value="1" {% if changed_only %}checked{% endif %}>
+    Show changed jobs only
+  </label>
+</form>
+<p class="small muted">
+  Reported skills are treated as demonstrated; trial skills are hypothetical.
+  Calculations run once on the server with no model calls. Profiles are used for
+  this request only and are not saved or logged.
+</p>
+{% if error %}<div class="error" role="alert" id="compare-error">{{ error }}</div>{% endif %}
+
+<div id="comparison-results" aria-live="polite">
+  <section class="compare-grid" aria-label="Cohort comparison">
+    {% for cohort, summary in result.cohort_results.items() %}
+    <article class="panel cohort-card" data-cohort="{{ cohort }}">
+      <h2>{{ cohort }}</h2>
+      <p>
+        <strong>{{ summary.covered_before }} of {{ summary.scorable_n }}</strong> covered before
+        → <strong>{{ summary.covered_after }} of {{ summary.scorable_n }}</strong> after.
+      </p>
+      <p>
+        Gain: <strong>{{ summary.gain_count }}</strong> posting(s)
+        {% if summary.gain_percentage_points is not none %}
+        (<strong>{{ '%.2f' | format(summary.gain_percentage_points) }} percentage points</strong>)
+        {% else %}
+        (percentage points unavailable — empty denominator)
+        {% endif %}
+      </p>
+      <p class="small muted">
+        Changed: {{ summary.changed_posting_ids | join(', ') or 'none' }}
+        {% if summary.missing_extraction_posting_ids %}
+        · Missing extraction: {{ summary.missing_extraction_posting_ids | join(', ') }}
+        {% endif %}
+        {% if summary.unresolved_posting_ids %}
+        · Unresolved: {{ summary.unresolved_posting_ids | join(', ') }}
+        {% endif %}
+        {% if summary.preferred_only_posting_ids %}
+        · Preferred-only: {{ summary.preferred_only_posting_ids | join(', ') }}
+        {% endif %}
+      </p>
+    </article>
+    {% endfor %}
+  </section>
+
+  <article class="panel" id="combined-summary">
+    <h2>Combined union ({{ result.combined.cohorts | join(' + ') }})</h2>
+    <p>
+      Deduplicated union: <strong>{{ result.combined.covered_before }} of {{ result.combined.scorable_n }}</strong>
+      covered before → <strong>{{ result.combined.covered_after }} of {{ result.combined.scorable_n }}</strong> after;
+      <strong>{{ result.combined.gain_count }}</strong> distinct new posting(s)
+      (<strong>{{ result.changed_posting_ids | length }}</strong> changed representative ID(s):
+      {{ result.changed_posting_ids | join(', ') or 'none' }}).
+      A posting in both cohorts is counted once in this union.
+    </p>
+  </article>
+
+  {% if ranking %}
+  <section class="panel" id="balanced-pair-suggestions">
+    <h2>Balanced pair suggestions</h2>
+    {% if ranking.suppressed %}
+    <p class="warn">{{ ranking.reason }}</p>
+    {% else %}
+    <p class="small muted">
+      Ranked by the smaller cohort gain in percentage points, then distinct new postings,
+      fewer trial skills and stable name order.
+    </p>
+    <ol>
+      {% for pair in ranking.pairs[:5] %}
+      <li>
+        <strong>{{ pair.trial_skill_names | join(' + ') }}</strong>
+        — min gain {{ '%.2f' | format(pair.min_gain_percentage_points) }} pp,
+        {{ pair.distinct_new_jobs }} distinct new posting(s)
+        {% if pair.distinct_new_posting_ids %}({{ pair.distinct_new_posting_ids | join(', ') }}){% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="panel" id="changed-jobs">
+    <h2>Postings ({{ jobs_to_show | length }}{% if changed_only %} changed{% endif %})</h2>
+    {% if result.changed_posting_ids %}
+    <p class="small muted">Changed posting IDs: {{ result.changed_posting_ids | join(', ') }}</p>
+    {% else %}
+    <p class="small muted">No posting became newly covered with this trial combination.</p>
+    {% endif %}
+    {% if not jobs_to_show %}
+    <p class="muted">No jobs match the current filter.</p>
+    {% endif %}
+    {% for job in jobs_to_show %}
+    <article class="result job-card" data-posting-id="{{ job.posting_id }}" data-changed="{{ 'true' if job.changed else 'false' }}">
+      <h3>{{ job.title or job.posting_id }} · {{ job.company or 'Unknown company' }}</h3>
+      <p class="small muted">
+        ID {{ job.posting_id }} · {{ job.location or 'location not stated' }} · status: {{ job.status }}
+        {% if job.changed %}<span class="badge">newly covered</span>{% endif %}
+        {% if job.cohorts %}<span class="badge">{{ job.cohorts | join(' + ') }}</span>{% endif %}
+      </p>
+      {% if job.url %}
+      <p class="small"><a href="{{ job.url }}" rel="noopener noreferrer" target="_blank">{{ job.url }}</a></p>
+      {% endif %}
+      {% if job.covered_before is not none %}
+      <p class="small">
+        Covered before: <strong>{{ 'yes' if job.covered_before else 'no' }}</strong> ·
+        after: <strong>{{ 'yes' if job.covered_after else 'no' }}</strong>
+      </p>
+      {% endif %}
+      <details class="requirement-groups">
+        <summary>Requirement groups</summary>
+        <p class="small"><strong>Required groups</strong> (AND across groups; OR within each group):</p>
+        {% if job.required_groups %}
+        <ol class="small">
+          {% for group in job.required_groups %}
+          <li>
+            {% for skill in group %}
+            {{ display_names.get(skill, skill) }}{% if not loop.last %} OR {% endif %}
+            {% endfor %}
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="small muted">No required groups ({{ job.status }}).</p>
+        {% endif %}
+        {% if job.preferred_skills %}
+        <p class="small"><strong>Preferred skills (kept separate):</strong>
+          {{ job.preferred_skills | map('string') | join(', ') }}</p>
+        {% endif %}
+        {% if job.duties %}
+        <p class="small"><strong>Duties (not scored):</strong>
+          {{ job.duties | join(', ') }}</p>
+        {% endif %}
+        {% if job.examples %}
+        <p class="small"><strong>Examples (not scored):</strong>
+          {{ job.examples | join(', ') }}</p>
+        {% endif %}
+        {% if job.unresolved_groups %}
+        <p class="small"><strong>Unresolved groups (not scored):</strong>
+          {% for group in job.unresolved_groups %}{{ group | join(' / ') }}{% if not loop.last %}; {% endif %}{% endfor %}</p>
+        {% endif %}
+        <p class="small">
+          <a href="/api/snapshots/{{ dataset.snapshot_id }}/postings/{{ job.posting_id }}">Open posting detail JSON</a>
+        </p>
+      </details>
+    </article>
+    {% endfor %}
+  </section>
+
+  <section class="panel" id="weekend-exercise">
+    <h2>Weekend exercise</h2>
+    {% if exercise.available %}
+    <h3>{{ exercise.title }}</h3>
+    <p>{{ exercise.summary }}</p>
+    <ul class="small">
+      <li><strong>Deliverable:</strong> {{ exercise.deliverable }}</li>
+      <li><strong>Test:</strong> {{ exercise.test }}</li>
+      <li><strong>Estimated effort:</strong> {{ exercise.estimated_effort }}</li>
+    </ul>
+    <p class="small">
+      <span class="badge">Hypothetical trial skills: {{ exercise.hypothetical_skills | join(', ') }}</span>
+      {% if exercise.demonstrated_skills %}
+      <span class="badge">Reported/demonstrated: {{ exercise.demonstrated_skills | join(', ') }}</span>
+      {% endif %}
+    </p>
+    <p class="small muted">{{ exercise.note }}</p>
+    {% else %}
+    <h3>{{ exercise.title }}</h3>
+    <p>{{ exercise.summary }}</p>
+    {% endif %}
+  </section>
+
+  <section class="panel" id="comparison-notes">
+    <h2>How to read this comparison</h2>
+    <ul class="small">
+      {% for note in result.notes %}<li>{{ note }}</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+
+<script>
+(function () {
+  var form = document.getElementById("compare-form");
+  if (!form) { return; }
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input[name="trial"]'));
+  boxes.forEach(function (box) {
+    box.addEventListener("change", function () {
+      var checked = boxes.filter(function (item) { return item.checked; });
+      if (checked.length > 2) {
+        box.checked = false;
+        return;
+      }
+      form.submit();
+    });
+  });
+  var changedOnly = document.getElementById("changed-only");
+  if (changedOnly) {
+    changedOnly.addEventListener("change", function () {
+      document.querySelectorAll(".job-card").forEach(function (card) {
+        var isChanged = card.getAttribute("data-changed") === "true";
+        card.hidden = changedOnly.checked && !isChanged;
+      });
+    });
+  }
+  var reported = document.getElementById("reported");
+  if (reported) {
+    reported.addEventListener("change", function () { form.submit(); });
+  }
+})();
+</script>
+{% endif %}
+{% endblock %}

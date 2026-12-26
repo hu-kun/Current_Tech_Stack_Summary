@@ -1,0 +1,269 @@
+# Standard skill names for labeling. See SKILL_LABELING.md.
+version: 1
+groups:
+- name: Programming languages and web frameworks
+  skills:
+  - name: Backend Programming
+  - name: C++
+  - name: Go
+    aliases:
+    - Golang
+  - name: JavaScript
+  - name: NestJS
+  - name: Next.js
+  - name: Python
+  - name: React
+  - name: SQL
+  - name: Statistical Programming
+  - name: TypeScript
+- name: Software architecture and development
+  skills:
+  - name: AI-Assisted Development
+  - name: AI-Generated Code Review
+  - name: API Development
+  - name: Automated Testing
+  - name: CI/CD
+    aliases:
+    - Continuous Integration And Continuous Delivery
+  - name: Code Review
+  - name: Distributed Systems
+  - name: Git
+  - name: High-Availability Design
+  - name: Large-Scale Systems Engineering
+  - name: Microservices
+  - name: Modular Design
+  - name: Multi-Service Software Development
+  - name: Secure Coding
+  - name: Secure Software Design
+  - name: Service Governance
+  - name: Service Integration
+  - name: Software Architecture
+  - name: Software Packaging
+  - name: Software Testing
+  - name: System Design
+- name: Data engineering and platforms
+  skills:
+  - name: Airflow
+  - name: Batch Processing
+  - name: Cloud Analytics
+  - name: Data Application Development
+  - name: Data Deduplication
+  - name: Data Engineering
+  - name: Data Integrity
+  - name: Data Pipeline Development
+  - name: Data Quality Assessment
+  - name: Data Validation
+  - name: Data Warehouses
+  - name: Databricks
+  - name: dbt
+  - name: Delta Lake
+  - name: Distributed Data Processing
+  - name: Distributed Query Optimization
+  - name: Feature Stores
+  - name: Flink
+  - name: Kafka
+  - name: Lakehouse Architecture
+  - name: Low-Latency Data Stores
+  - name: PySpark
+  - name: Spark
+  - name: Storage Layout Design
+  - name: Stream Processing
+- name: Information retrieval and recommendation
+  skills:
+  - name: Embeddings
+  - name: Information Retrieval
+    aliases:
+    - IR
+  - name: Query Understanding
+  - name: RAG
+    aliases:
+    - Retrieval-Augmented Generation
+  - name: Recommendation Systems
+  - name: Relevance Ranking
+  - name: Reranking
+  - name: Vector Databases
+- name: LLM applications and AI agents
+  skills:
+  - name: Agent Frameworks
+  - name: Agent Memory Management
+  - name: Agent Orchestration
+  - name: Agent Task Decomposition
+  - name: AI Agent Architecture
+  - name: AI Agent Deployment
+  - name: AI Agent Development
+  - name: AI Agents
+  - name: AI Integration
+  - name: Chatbot Deployment
+  - name: Context Engineering
+  - name: Context Management
+  - name: Conversational AI
+  - name: Dialogue Failure Detection
+  - name: Dialogue Fallback Strategies
+  - name: Dialogue Orchestration
+  - name: Dialogue Policy Control
+  - name: Generative AI
+    aliases:
+    - GenAI
+  - name: Generative AI Frameworks
+  - name: Intent Classification
+  - name: Intent Routing
+  - name: Inter-Agent Communication
+  - name: LLM
+    aliases:
+    - Large Language Model
+    - Large Language Models
+  - name: LLM Applications
+    aliases:
+    - LLM Application Development
+  - name: LLM Guardrails
+  - name: Long-Horizon Planning
+  - name: MCP
+    aliases:
+    - Model Context Protocol
+  - name: Multi-Agent Systems
+  - name: Multi-Turn Reasoning
+  - name: Parallel Agent Execution
+  - name: Prompt Engineering
+  - name: Prompt Tuning
+  - name: Real-Time AI Agents
+  - name: Shared Agent Memory
+  - name: Tool Calling
+- name: Machine learning and statistical methods
+  skills:
+  - name: Anomaly Detection
+  - name: Behavioral Analytics
+  - name: Causal Inference
+  - name: Classifier Training
+  - name: Data Science
+  - name: Data Visualization
+  - name: Deep Learning
+  - name: Feature Engineering
+  - name: Gradient Boosting
+  - name: Graph Analytics
+  - name: LightGBM
+  - name: Machine Learning
+    aliases:
+    - ML
+  - name: NLP
+    aliases:
+    - Natural Language Processing
+  - name: Product Analytics
+  - name: PyTorch
+  - name: Random Forest
+  - name: Reinforcement Learning
+  - name: Statistics
+  - name: XGBoost
+    aliases:
+    - Extreme Gradient Boosting
+- name: Model training and inference
+  skills:
+  - name: DeepSpeed
+  - name: FSDP
+  - name: GPU Infrastructure
+  - name: GRPO
+  - name: Inference Serving
+  - name: LLM Fine-Tuning
+  - name: LLM Inference Serving
+  - name: LLM Pretraining
+  - name: Model Distillation
+  - name: Model Inference Optimization
+  - name: Model Post-Training
+  - name: Model Retraining
+  - name: Model Training
+  - name: Model Training Debugging
+  - name: Multi-GPU Fine-Tuning
+  - name: ONNX Runtime
+  - name: PPO
+  - name: Quantization
+  - name: Reinforcement Learning Post-Training
+  - name: RLHF
+    aliases:
+    - Reinforcement Learning From Human Feedback
+  - name: Synthetic Training Data
+  - name: TensorRT
+    aliases:
+    - NVIDIA TensorRT
+  - name: Training And Serving Integration
+  - name: Training Corpus Curation
+  - name: Training Data Filtering
+  - name: Training Data Preparation
+  - name: Triton
+- name: Evaluation and experimentation
+  skills:
+  - name: A/B Testing
+    aliases:
+    - Split Testing
+  - name: AI Evaluation
+  - name: Dialogue Evaluation
+  - name: Evaluation Harnesses
+  - name: Experiment Design
+  - name: Held-Out Evaluation
+  - name: Inference Benchmarking
+  - name: LLM Evaluation
+  - name: LLM-As-Judge
+  - name: Model Evaluation
+  - name: Model Performance Attribution
+  - name: Model Validation
+  - name: Online Experimentation
+  - name: Product Experimentation
+- name: Cloud platforms and reliability engineering
+  skills:
+  - name: AIOps
+  - name: Alert Noise Reduction
+  - name: Alibaba Cloud PAI/EAS
+  - name: Application Logging
+  - name: AWS
+    aliases:
+    - Amazon Web Services
+  - name: Cloud Platforms
+  - name: Containerization
+  - name: DevOps Platforms
+  - name: Distributed Tracing
+  - name: Docker
+  - name: Drift Detection
+  - name: Event Correlation
+  - name: Grafana
+  - name: Incident Management
+  - name: Infrastructure As Code
+  - name: Kubernetes
+    aliases:
+    - K8s
+  - name: Log Analysis
+  - name: Metric Anomaly Detection
+  - name: ML Pipeline Development
+  - name: ML Systems Troubleshooting
+  - name: MLflow
+  - name: MLOps
+    aliases:
+    - Machine Learning Operations
+  - name: Model Deployment
+  - name: Model Retirement
+  - name: Model Rollback
+  - name: Observability
+  - name: OpenTelemetry
+  - name: Platform Engineering
+  - name: Production AI Engineering
+  - name: Production Debugging
+  - name: Production Incident Diagnostics
+  - name: Production Incident Response
+  - name: Prometheus
+  - name: Real-Time ML Deployment
+  - name: SageMaker
+  - name: Service Meshes
+  - name: SRE
+    aliases:
+    - Site Reliability Engineering
+  - name: Topology Analysis
+  - name: Workload Cost Optimization
+- name: Domain expertise and data governance
+  skills:
+  - name: Blockchain
+  - name: Data Classification
+  - name: Data Governance
+  - name: Financial Risk Systems
+  - name: Fraud Analytics
+  - name: Fraud Detection
+  - name: Institutional Data Handling
+  - name: Sensitive Data Handling
+  - name: System Assurance
+  - name: Technical Pre-Sales

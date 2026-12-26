@@ -1,0 +1,21 @@
+name: Skill Lab container smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/skill-lab-smoke]
+permissions:
+  contents: read
+jobs:
+  synthetic-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Docker and script syntax
+        run: |
+          docker version
+          bash -n scripts/ci_smoke.sh
+      - name: Build and test the synthetic demo
+        run: bash scripts/ci_smoke.sh

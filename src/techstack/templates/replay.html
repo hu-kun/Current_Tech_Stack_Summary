@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Replay · Skill Lab · Tech Stack Summary{% endblock %}
+{% block content %}
+<h1>Extractor replay and disagreement drilldown</h1>
+<div class="warn" id="replay-provenance" role="status">
+  <strong>Synthetic fixture diagnostic.</strong> {{ report.provenance }}
+  Review status: <code>{{ report.review_status }}</code>. This is not human-labeled
+  ground truth and not evidence of a live model improvement.
+</div>
+<p class="small muted">
+  {{ report.assistant_assisted_pilot_note }}
+</p>
+<p class="small">
+  Frozen vocabulary: <code>{{ report.vocabulary.path }}</code>
+  (hash <code>{{ report.vocabulary.hash }}</code>); sample size:
+  <strong>{{ report.sample_size }}</strong>; fixed profile:
+  <strong>{{ report.profile | join(', ') }}</strong>.
+  All competing versions use the same frozen labels and vocabulary.
+</p>
+
+<section class="panel" id="replay-versions">
+  <h2>Coverage across the full sample and paired metrics</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th class="num">Coverage</th>
+          <th class="num">Abstained</th>
+          <th class="num">Precision</th>
+          <th class="num">Recall</th>
+          <th class="num">F1</th>
+          <th class="num">Modality errors</th>
+          <th class="num">Group errors</th>
+          <th class="num">False gains</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for version in report.versions %}
+        <tr>
+          <td>
+            <strong>{{ version.version }}</strong><br>
+            <span class="small muted">model {{ version.model }} · prompt {{ version.prompt_version }}</span>
+          </td>
+          <td class="num">{{ version.coverage.extracted_count }}/{{ version.coverage.sample_size }} ({{ '%.1f' | format(version.coverage.coverage_rate * 100) }}%)</td>
+          <td class="num">{{ version.coverage.abstained_count }}</td>
+          <td class="num">{{ '%.1f' | format(version.paired.precision * 100) }}%</td>
+          <td class="num">{{ '%.1f' | format(version.paired.recall * 100) }}%</td>
+          <td class="num">{{ '%.1f' | format(version.paired.f1 * 100) }}%</td>
+          <td class="num">{{ version.paired.modality_errors }}</td>
+          <td class="num">{{ version.paired.group_errors }}</td>
+          <td class="num">{{ version.paired.false_gain_count }}{% if version.paired.false_gain_posting_ids %} <span class="small muted">({{ version.paired.false_gain_posting_ids | join(', ') }})</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted">
+    Paired metrics cover {{ report.common_comparable_posting_ids | length }} posting(s)
+    extracted by every version ({{ report.common_comparable_posting_ids | join(', ') }}).
+    Full-sample coverage includes abstentions and missing predictions separately.
+  </p>
+  {% for version in report.versions %}
+  <p class="small">
+    <strong>{{ version.version }}</strong> provenance: {{ version.provenance }}
+    {% if version.separate_categories.duties_by_posting %}
+    · Duties kept separate: {{ version.separate_categories.duties_by_posting }}
+    {% endif %}
+    {% if version.separate_categories.examples_by_posting %}
+    · Examples kept separate: {{ version.separate_categories.examples_by_posting }}
+    {% endif %}
+  </p>
+  {% endfor %}
+</section>
+
+{% if report.candidate_gate %}
+<section class="panel" id="replay-gate">
+  <h2>Decision guardrail (fixture only)</h2>
+  <p class="small">{{ report.candidate_gate.note }}</p>
+  <ul>
+    {% for comparison in report.candidate_gate.comparisons %}
+    <li>
+      <strong>{{ comparison.candidate }}</strong> vs
+      <strong>{{ comparison.baseline }}</strong>:
+      {% if comparison.passes_fixture_gate %}passes fixture gate{% else %}do not prefer on this fixture{% endif %}
+      <span class="small muted">
+        ({{ comparison.checks }})
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if report.drilldown %}
+<section class="panel" id="replay-drilldown">
+  <h2>Disagreement drilldown: #{{ report.drilldown.posting_id }} {{ report.drilldown.title }}</h2>
+  <p class="small">
+    {{ report.drilldown.company }} · {{ report.drilldown.location or 'location not stated' }} ·
+    <a href="{{ report.drilldown.url }}" rel="noopener noreferrer" target="_blank">{{ report.drilldown.url }}</a>
+  </p>
+  <blockquote>{{ report.drilldown.description }}</blockquote>
+  <p class="small">
+    <strong>Frozen label required groups:</strong>
+    {% for group in report.drilldown.labels.required_groups %}
+    {{ group | join(' OR ') }}{% if not loop.last %}; {% endif %}
+    {% endfor %}
+    · <strong>Preferred:</strong> {{ report.drilldown.labels.preferred_skills | join(', ') or 'none' }}
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Version</th><th>Required groups</th><th>Preferred</th><th>Evidence</th></tr>
+      </thead>
+      <tbody>
+        {% for version in report.drilldown.versions %}
+        <tr>
+          <td><strong>{{ version.version }}</strong></td>
+          <td class="small">
+            {% for group in version.required_groups %}
+            {{ group | join(' OR ') }}{% if not loop.last %}; {% endif %}
+            {% endfor %}
+          </td>
+          <td class="small">{{ version.preferred_skills | join(', ') or 'none' }}</td>
+          <td class="small">
+            {% for item in version.evidence %}
+            <div>{{ item.kind }}: {{ item.skill }} — “{{ item.quote }}”</div>
+            {% endfor %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small">
+    <a class="button-secondary" href="/replay/blind-review?posting_id={{ report.drilldown.posting_id }}">
+      Open blind review worksheet (model predictions hidden)
+    </a>
+  </p>
+</section>
+{% endif %}
+
+<section class="panel" id="replay-split">
+  <h2>Evaluation split by company or duplicate family</h2>
+  <p class="small">
+    By company: development {{ report.evaluation_split.development_ids | join(', ') }};
+    locked evaluation {{ report.evaluation_split.locked_evaluation_ids | join(', ') }};
+    groups disjoint: <strong>{{ report.evaluation_split.groups_disjoint }}</strong>;
+    class balance: {{ report.evaluation_split.class_balance }}.
+  </p>
+  <p class="small">
+    By duplicate family: development {{ report.duplicate_family_split.development_ids | join(', ') }};
+    locked evaluation {{ report.duplicate_family_split.locked_evaluation_ids | join(', ') }};
+    groups disjoint: <strong>{{ report.duplicate_family_split.groups_disjoint }}</strong>.
+  </p>
+  <p class="small muted">{{ report.evaluation_split.note }}</p>
+</section>
+
+<section class="panel" id="blind-review-workflow">
+  <h2>Blind review workflow</h2>
+  <p class="small">
+    Open the prediction-free
+    <a href="/replay/blind-review">blind review worksheet</a>, or write a local packet:
+    <code>uv run techstack replay --blind-output .techstack/replay_blind_review.md</code>.
+    Review is local and read-only on this public page; no anonymous public write
+    endpoint is enabled and no review is invented automatically.
+  </p>
+  <p class="small muted">Labels provenance: {{ report.labels_provenance }}</p>
+</section>
+{% endblock %}

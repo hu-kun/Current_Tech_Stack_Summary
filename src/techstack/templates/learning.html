@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% from "_macros.html" import filter_fields, example_links %}
+{% block title %}Learning priorities · Tech Stack Summary{% endblock %}
+{% block content %}
+<h1>Learning priorities</h1>
+<p class="muted">
+  Enter the skills you already have (comma separated) and optionally a target role and years of
+  experience. The suggestion is computed for this request only and is never saved. A skill missing
+  from your list means you did not report it; it does not mean you lack it.
+</p>
+
+<form class="panel" method="post" action="/learning">
+  <div class="filters">
+    <label>Your skills
+      <textarea name="skills" placeholder="e.g. Python, SQL, Docker">{{ skills_value }}</textarea>
+    </label>
+    <label>Target role (optional)
+      <input type="text" name="role" value="{{ role_value }}" placeholder="e.g. AI Engineer">
+    </label>
+    <label>Years of experience (optional)
+      <input type="number" name="years" min="0" step="0.5" value="{{ years_value }}" placeholder="e.g. 3">
+    </label>
+    <label>Suggestions
+      <input type="number" name="top" min="0" value="{{ top }}">
+    </label>
+  </div>
+  <div class="filters" style="margin-top:12px">
+    {{ filter_fields(filter_form) }}
+  </div>
+  <p style="margin-top:12px"><button type="submit">Show learning priorities</button></p>
+</form>
+
+{% if profile_present %}
+<div class="notice small">
+  Prefilled from your local profile file. This page reads the profile to prefill the form but
+  never writes or saves visitor input.
+</div>
+{% endif %}
+
+{% if error %}
+<div class="error">{{ error }}</div>
+{% endif %}
+
+{% if report %}
+  <div class="stats">
+    <div class="stat">
+      <div class="value">{{ report.denominator.postings }}</div>
+      <div class="label">Comparable postings after duplicate groups</div>
+    </div>
+    <div class="stat">
+      <div class="value">{{ report.sample.extracted_postings }} / {{ report.denominator.postings }}</div>
+      <div class="label">Extraction coverage ({{ report.sample.missing_extractions }} missing)</div>
+    </div>
+    <div class="stat">
+      <div class="value">{{ report.profile.matched_skills | length }}</div>
+      <div class="label">Reported skills seen in the sample</div>
+    </div>
+    <div class="stat">
+      <div class="value">{{ report.sample.observation_period.first_observed_at | date10 }}</div>
+      <div class="label">Observation period start</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Your profile for this request</h3>
+    <p class="small">
+      Skills reported: {{ report.profile.skills | join(', ') or '(none)' }}.
+      {% if report.profile.years_experience is not none %}Years of experience: {{ '%g' | format(report.profile.years_experience) }}.{% endif %}
+    </p>
+    {% if report.profile.matched_skills %}
+    <p class="small">
+      Seen in the sample:
+      {% for item in report.profile.matched_skills %}
+      <span class="badge">{{ item.skill_name }} — required {{ item.required_share | pct }}, preferred {{ item.preferred_share | pct }}</span>
+      {% endfor %}
+    </p>
+    {% endif %}
+    {% if report.profile.unmatched_skills %}
+    <p class="small muted">
+      Reported but not extracted in this sample (not the same as lacking them):
+      {{ report.profile.unmatched_skills | join(', ') }}.
+    </p>
+    {% endif %}
+    {% if report.target_role_match %}
+      {% if report.target_role_match.matched %}
+      <p class="small">Target role matched extracted role “{{ report.target_role_match.role_name }}”
+        ({{ report.target_role_match.postings }} postings, {{ report.target_role_match.extracted_postings }} extracted).</p>
+      {% else %}
+      <p class="small muted">Target role “{{ report.target_role_match.requested }}” was not found among
+        extracted roles (available: {{ report.target_role_match.available_roles | join(', ') or 'none' }}).</p>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <h2>Suggested learning priorities</h2>
+  {% if not report.suggestions %}
+  <p class="muted">No suggestions: no skills were reported in the sample, or every reported skill already covers the list.</p>
+  {% endif %}
+  {% for item in report.suggestions %}
+  <article class="suggestion">
+    <div class="rank">Priority {{ loop.index }} · score <span class="score">{{ '%.2f' | format(item.score) }}</span></div>
+    <h3>{{ item.skill_name }}</h3>
+    <p class="small">
+      <span class="badge">required {{ item.required_count }} ({{ item.required_share | pct }})</span>
+      <span class="badge">preferred {{ item.preferred_count }} ({{ item.preferred_share | pct }})</span>
+    </p>
+    <p class="small muted">Why this suggestion:</p>
+    <ul class="reasons small">
+      {% for reason in item.reasons %}<li>{{ reason }}</li>{% endfor %}
+    </ul>
+    {{ example_links(item) }}
+  </article>
+  {% endfor %}
+
+  <h2>How the score works</h2>
+  <ul class="small muted">
+    {% for note in report.notes %}<li>{{ note }}</li>{% endfor %}
+  </ul>
+{% else %}
+  <div class="panel">
+    <h3>How suggestions are ranked</h3>
+    <ul class="small muted">
+      <li><strong>Frequency</strong> — how often comparable postings require the skill.</li>
+      <li><strong>Preference</strong> — how often postings list it as preferred instead.</li>
+      <li><strong>Role relevance</strong> — share within postings extracted as your target role.</li>
+      <li><strong>Adjacency</strong> — how often it co-occurs with skills you reported.</li>
+      <li><strong>Experience fit</strong> — how often postings naming it state a minimum number of years you already meet.</li>
+    </ul>
+    <p class="small muted">Each suggestion shows its reasons and links to example postings.</p>
+  </div>
+{% endif %}
+{% endblock %}

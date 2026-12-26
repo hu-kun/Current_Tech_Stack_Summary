@@ -1,0 +1,46 @@
+# Example Greenhouse boards for the first release: AI engineering roles in Singapore.
+# Boards are public Greenhouse job boards (https://boards-api.greenhouse.io).
+# The collector fetches every active posting on each board; role and location
+# filtering happens in the report, so denominators stay accurate.
+# Verified live on 2026-12-23; revisit the list as coverage changes.
+
+source: greenhouse
+
+boards:
+  - token: okx
+    company: OKX
+    note: >-
+      Singapore hub with several AI engineering roles in Singapore
+      (AI agent development, AI application architecture, ML/data infrastructure).
+  - token: binance
+    company: Binance
+    note: >-
+      Singapore/Hong Kong listings include AI engineers, an LLM applied data
+      scientist role, and search/recommendation algorithm engineers.
+  - token: govtech
+    company: GovTech Singapore
+    note: >-
+      Singapore public-sector digital agency; roles include software engineers
+      for applied AI and the AI Programme.
+  - token: databricks
+    company: Databricks
+    note: >-
+      Data and AI platform with Singapore roles such as AI/ML solutions
+      architecture and forward-deployed engineering.
+  - token: anthropic
+    company: Anthropic
+    note: >-
+      AI lab with a Singapore office; local roles are mostly applied-AI and
+      go-to-market rather than product engineering.
+
+report_defaults:
+  location: Singapore
+  # PostgreSQL case-insensitive regular expression applied to posting titles.
+  # Default target: AI/ML engineering and data science roles. A title must
+  # contain both an AI/ML keyword and an engineering-role word (engineer,
+  # scientist, developer, architect, programmer), so product, strategy, and
+  # management titles are left out by this default. Word boundaries use
+  # lookarounds so the pattern works in both PostgreSQL ARE (used by the
+  # query) and Python's re module (used for validation). Override with
+  # --role-regex or disable with --all-roles.
+  role_title_regex: '^(?=.*(?<![a-z0-9])(ai|ml|mle|mlops|llm|llms|llmops|genai|agentic|ai agent|applied ai|machine learning|deep learning|data scien(ce|tist)|applied scientist|algorithm|nlp|natural language|computer vision|rag)(?![a-z0-9]))(?=.*(?<![a-z0-9])(engineer|scientist|developer|architect|programmer)(?![a-z0-9]))'
