@@ -23,7 +23,7 @@
     <li><strong>company:</strong> {{ job.company }}</li>
     <li><strong>title:</strong> {{ job.title }}</li>
     <li><strong>location:</strong> {{ job.location or '' }}</li>
-    <li><strong>url:</strong> <a href="{{ job.url }}" rel="noopener noreferrer" target="_blank">{{ job.url }}</a></li>
+    <li><strong>url:</strong> {% if job.url and "example.test" not in job.url %}<a href="{{ job.url }}" rel="noopener noreferrer" target="_blank">{{ job.url }}</a>{% else %}Synthetic example{% endif %}</li>
     <li><strong>cohort:</strong> {{ job.cohort }}</li>
   </ul>
   <div class="panel">

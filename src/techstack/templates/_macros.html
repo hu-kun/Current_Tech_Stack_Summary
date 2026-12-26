@@ -50,11 +50,11 @@
 <p class="small muted" style="margin-top:6px"><strong>Example postings</strong></p>
 <ul class="small">
   {% for example in item.required_examples[:3] %}
-  <li><a href="{{ example.url }}" rel="noopener noreferrer">{{ example.company }} — {{ example.title }}</a>
+  <li>{% if example.url and "example.test" not in example.url %}<a href="{{ example.url }}" rel="noopener noreferrer">{{ example.company }} — {{ example.title }}</a>{% else %}{{ example.company }} — {{ example.title }}{% endif %}
     <span class="muted">({{ example.location or 'location not stated' }}; required)</span></li>
   {% endfor %}
   {% for example in item.preferred_examples[:3] %}
-  <li><a href="{{ example.url }}" rel="noopener noreferrer">{{ example.company }} — {{ example.title }}</a>
+  <li>{% if example.url and "example.test" not in example.url %}<a href="{{ example.url }}" rel="noopener noreferrer">{{ example.company }} — {{ example.title }}</a>{% else %}{{ example.company }} — {{ example.title }}{% endif %}
     <span class="muted">({{ example.location or 'location not stated' }}; preferred)</span></li>
   {% endfor %}
 </ul>

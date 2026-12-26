@@ -1,0 +1,5 @@
+source: greenhouse
+boards:
+  - token: skilllab-demo
+    company: Sample Demo Co
+report_defaults: {}

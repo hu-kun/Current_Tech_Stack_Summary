@@ -37,7 +37,7 @@
 </style>
 {% endblock %}
 {% block content %}
-<h1>Skill Lab compare</h1>
+<h1>Compare skills</h1>
 {% if empty %}
 <div class="panel" id="compare-empty-state">
   <h2>No published snapshot data is available yet</h2>
@@ -72,8 +72,8 @@
 </div>
 {% endif %}
 
-<section class="panel" id="snapshot-coverage">
-  <h2>Sample, freshness and coverage</h2>
+<details class="panel" id="snapshot-coverage">
+  <summary>Sample, freshness and coverage</summary>
   <p class="small">
     <strong>{{ dataset.label }}</strong> · {{ dataset.scope_label }} ·
     scope version {{ dataset.scope_version }} ·
@@ -99,7 +99,7 @@
     <li class="muted">{{ dataset.coverage.extraction_coverage_note }}</li>
     <li class="muted">{{ dataset.source_publication_note }}</li>
   </ul>
-</section>
+</details>
 
 <form method="post" action="/compare" class="panel compare-controls compare-form" id="compare-form">
   {% if sample_mode %}
@@ -107,11 +107,11 @@
   {% elif snapshot_id_param %}
   <input type="hidden" name="snapshot_id" value="{{ snapshot_id_param }}">
   {% endif %}
-  <label for="reported">Reported skills (demonstrated; comma-separated)
+  <label for="reported">Skills you already have (comma-separated)
     <textarea id="reported" name="reported" rows="2" placeholder="e.g. Python, SQL">{{ reported_text }}</textarea>
   </label>
   <fieldset class="trial-grid">
-    <legend>Hypothetical trial skills (choose zero to two)</legend>
+    <legend>Skills to try (choose up to two)</legend>
     {% for choice in candidate_choices %}
     <label class="check" for="trial-{{ loop.index }}">
       <input type="checkbox" id="trial-{{ loop.index }}" name="trial" value="{{ choice.name }}"
@@ -224,9 +224,7 @@
         {% if job.changed %}<span class="badge">newly covered</span>{% endif %}
         {% if job.cohorts %}<span class="badge">{{ job.cohorts | join(' + ') }}</span>{% endif %}
       </p>
-      {% if job.url %}
-      <p class="small"><a href="{{ job.url }}" rel="noopener noreferrer" target="_blank">{{ job.url }}</a></p>
-      {% endif %}
+
       {% if job.covered_before is not none %}
       <p class="small">
         Covered before: <strong>{{ 'yes' if job.covered_before else 'no' }}</strong> ·

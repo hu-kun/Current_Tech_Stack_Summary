@@ -52,7 +52,7 @@
   {% endif %}
   {% for row in search_result.results %}
   <article class="result">
-    <h3><a href="{{ row.url }}" rel="noopener noreferrer">{{ row.company }} — {{ row.title }}</a></h3>
+    <h3>{% if row.url and "example.test" not in row.url %}<a href="{{ row.url }}" rel="noopener noreferrer">{{ row.company }} — {{ row.title }}</a>{% else %}{{ row.company }} — {{ row.title }}{% endif %}</h3>
     <p class="small muted">
       {{ row.location or 'location not stated' }} · first observed {{ row.first_observed_at | date10 }}
       {% if not row.is_active %} · <span class="badge warn">no longer listed</span>{% endif %}
@@ -84,7 +84,7 @@
       <tbody>
         {% for row in recent %}
         <tr>
-          <td><a href="{{ row.url }}" rel="noopener noreferrer">{{ row.title }}</a>
+          <td>{% if row.url and "example.test" not in row.url %}<a href="{{ row.url }}" rel="noopener noreferrer">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}
             {% if not row.is_active %}<span class="badge warn">no longer listed</span>{% endif %}</td>
           <td>{{ row.company }}</td>
           <td>{{ row.location or '—' }}</td>

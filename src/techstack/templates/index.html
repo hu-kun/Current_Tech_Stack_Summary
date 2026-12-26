@@ -1,13 +1,20 @@
 {% extends "base.html" %}
 {% from "_macros.html" import filter_fields, skill_table, sample_summary %}
-{% block title %}Overview · Tech Stack Summary{% endblock %}
+{% block title %}Skill Lab · Compare engineering skills{% endblock %}
 {% block content %}
-<h1>Skills requested in collected job postings</h1>
-<p class="muted">
-  AI engineering roles in Singapore are the default example filter; adjust the filters below.
-  All numbers describe the postings collected by this service.
-</p>
-
+<section class="panel" style="padding:clamp(18px,4vw,40px);background:#e4f1ec">
+  <h1 style="font-size:clamp(1.65rem,4vw,2.5rem);letter-spacing:-.035em">Which skills would open up more roles?</h1>
+  <p style="max-width:66ch">Start with Python and SQL. Add Docker and retrieval-augmented generation (RAG), then see which of five fictional jobs you match and why.</p>
+  <form method="post" action="/compare#comparison-results" class="filters" style="align-items:center;margin-top:18px">
+    <input type="hidden" name="reported" value="Python, SQL">
+    <input type="hidden" name="trial" value="Docker">
+    <input type="hidden" name="trial" value="RAG">
+    <button type="submit">Run the example</button>
+    <a href="/compare">Try other skills</a>
+  </form>
+</section>
+<p>Curious how the skills were identified? <a href="/replay">Compare extraction errors</a> or <a href="/replay/blind-review">review the job descriptions yourself</a>.</p>
+<h2>Explore the sample data</h2>
 <form class="panel filters" method="get" action="/">
   {{ filter_fields(filter_form) }}
   <button type="submit">Apply filters</button>
@@ -15,7 +22,7 @@
 
 {% if report.sample.deduplicated_postings_total == 0 %}
 <div class="warn">
-  No postings match the current filters. Run <code>techstack collect</code> and adjust the filters,
+  No postings match the current filters. <a href="/">Clear filters</a>
   or view the <a href="/sample">sample report</a>.
 </div>
 {% endif %}

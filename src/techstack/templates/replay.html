@@ -97,7 +97,7 @@
   <h2>Disagreement drilldown: #{{ report.drilldown.posting_id }} {{ report.drilldown.title }}</h2>
   <p class="small">
     {{ report.drilldown.company }} · {{ report.drilldown.location or 'location not stated' }} ·
-    <a href="{{ report.drilldown.url }}" rel="noopener noreferrer" target="_blank">{{ report.drilldown.url }}</a>
+    {% if report.drilldown.url and "example.test" not in report.drilldown.url %}<a href="{{ report.drilldown.url }}" rel="noopener noreferrer" target="_blank">{{ report.drilldown.url }}</a>{% else %}Synthetic example{% endif %}
   </p>
   <blockquote>{{ report.drilldown.description }}</blockquote>
   <p class="small">

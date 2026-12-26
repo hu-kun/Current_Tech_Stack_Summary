@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: skill-lab-demo
+    runtime: docker
+    plan: free
+    branch: demo/render
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"

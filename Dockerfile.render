@@ -1,0 +1,20 @@
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+ENV UV_LINK_MODE=copy PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    PATH="/app/.venv/bin:/usr/lib/postgresql/15/bin:${PATH}" \
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+WORKDIR /app
+RUN mkdir -p /etc/postgresql-common && echo 'create_main_cluster = false' > /etc/postgresql-common/createcluster.conf \
+ && apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postgresql-15 \
+ && rm -rf /var/lib/apt/lists/*
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+COPY README.md alembic.ini ./
+COPY alembic ./alembic
+COPY config/demo.yaml ./config/demo.yaml
+COPY evaluation/replay_fixture.yaml evaluation/skill_vocabulary.yaml ./evaluation/
+COPY src ./src
+RUN uv sync --frozen --no-dev
+COPY scripts/start-demo.sh ./scripts/start-demo.sh
+USER postgres
+EXPOSE 10000
+CMD ["bash","scripts/start-demo.sh"]

@@ -18,7 +18,7 @@ ALLOWED_SNAPSHOT_PROVENANCE = frozenset(
 )
 
 SYNTHETIC_NOTICE = (
-    "Synthetic demo data for local testing; not collected market data and "
+    "Fictional job descriptions. These are not collected market data and "
     "not current US demand."
 )
 SAMPLE_NOTICE = (

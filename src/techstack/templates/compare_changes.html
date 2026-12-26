@@ -69,7 +69,7 @@
     {% for item in changes.new_listings %}
     <li>#{{ item.posting_id }} {{ item.company }} — {{ item.title }}
       ({{ item.location or 'location not stated' }})
-      <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">source</a></li>
+      {% if item.url and "example.test" not in item.url %}<a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">source</a>{% else %}Synthetic example{% endif %}</li>
     {% else %}
     <li class="muted">No new listings.</li>
     {% endfor %}
@@ -81,7 +81,7 @@
     {% for item in changes.removals %}
     <li>#{{ item.posting_id }} {{ item.company }} — {{ item.title }}
       ({{ item.location or 'location not stated' }})
-      <a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">source</a></li>
+      {% if item.url and "example.test" not in item.url %}<a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">source</a>{% else %}Synthetic example{% endif %}</li>
     {% else %}
     <li class="muted">No removals.</li>
     {% endfor %}
@@ -92,7 +92,7 @@
   {% for item in changes.edited_requirements %}
   <article class="result">
     <h3>#{{ item.posting_id }} {{ item.company }} — {{ item.title }}</h3>
-    <p class="small"><a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.url }}</a></p>
+    <p class="small">{% if item.url and "example.test" not in item.url %}<a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.url }}</a>{% else %}Synthetic example{% endif %}</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Before</th><th>After</th></tr></thead>

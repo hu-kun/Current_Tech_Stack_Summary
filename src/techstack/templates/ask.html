@@ -62,7 +62,7 @@
   <ol>
     {% for citation in result.citations %}
     <li>
-      <a href="{{ citation.url }}" rel="noopener noreferrer">{{ citation.company }} — {{ citation.title }}</a>
+      {% if citation.url and "example.test" not in citation.url %}<a href="{{ citation.url }}" rel="noopener noreferrer">{{ citation.company }} — {{ citation.title }}</a>{% else %}{{ citation.company }} — {{ citation.title }}{% endif %}
       <span class="small muted">({{ citation.location or 'location not stated' }})</span>
     </li>
     {% endfor %}
@@ -75,7 +75,7 @@
   {% if result.evidence.postings %}
     {% for row in result.evidence.postings %}
     <article class="result">
-      <h3><a href="{{ row.url }}" rel="noopener noreferrer">{{ row.company }} — {{ row.title }}</a></h3>
+      <h3>{% if row.url and "example.test" not in row.url %}<a href="{{ row.url }}" rel="noopener noreferrer">{{ row.company }} — {{ row.title }}</a>{% else %}{{ row.company }} — {{ row.title }}{% endif %}</h3>
       <p class="small muted">
         {{ row.location or 'location not stated' }} · score {{ '%.2f' | format(row.score) }}
         · {{ row.match_types | join(', ') or 'no match type' }}
