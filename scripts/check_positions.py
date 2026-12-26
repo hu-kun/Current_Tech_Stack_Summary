@@ -92,4 +92,10 @@ for source, exported in zip(expected["jobs"], csv_rows[1:], strict=True):
     assert f'href="{source["url"]}"' in recent
     assert [source["posted"], source["company"], source["title"]] == exported[:3]
     assert source["url"] == exported[8]
+analysis = fetch("/api/analysis")
+assert analysis == json.loads((Path("config/analysis") / snapshot.name).read_text())
+assert len(analysis["jobs"]) == 500
+assert "MiniLM context classifier" in fetch("/analysis")
+assert "Weekly tech jobs across six countries" in fetch("/weekly")
+assert sum(fetch("/api/weekly")["quotas"].values()) == 300
 print("Checks passed", requests)

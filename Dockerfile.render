@@ -13,6 +13,8 @@ COPY alembic ./alembic
 COPY config/us_boards.yaml config/us_positions.json ./config/
 COPY evaluation/replay_fixture.yaml evaluation/skill_vocabulary.yaml ./evaluation/
 COPY config/recent ./config/recent
+COPY config/analysis ./config/analysis
+COPY config/weekly_plan.json ./config/
 COPY src ./src
 RUN uv sync --frozen --no-dev
 COPY scripts/start-demo.sh ./scripts/start-demo.sh

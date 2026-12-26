@@ -2,6 +2,7 @@
 {% from "_macros.html" import filter_fields, skill_table, sample_summary %}
 {% block title %}Skill Lab · Compare engineering skills{% endblock %}
 {% block content %}
+{% if recent_enabled %}<p><a href="/analysis">See AI results for 500 US jobs</a> · <a href="/weekly">Track weekly openings in six countries</a></p>{% endif %}
 <section class="panel" style="padding:clamp(18px,4vw,40px);background:#e4f1ec">
   <h1 style="font-size:clamp(1.65rem,4vw,2.5rem);letter-spacing:-.035em">Which skills would open up more roles?</h1>
   {% if release %}

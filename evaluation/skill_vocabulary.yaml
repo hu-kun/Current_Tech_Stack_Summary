@@ -3,6 +3,8 @@ version: 1
 groups:
 - name: Programming languages and web frameworks
   skills:
+  - name: Rust
+  - name: Scala
   - name: Java
   - name: Object-Oriented Programming
   - name: Backend Programming
@@ -54,6 +56,17 @@ groups:
 - name: Data engineering and platforms
   skills:
   - name: BigQuery
+  - name: Elasticsearch
+  - name: Hadoop
+  - name: PostgreSQL
+    aliases:
+    - Postgres
+  - name: Redis
+  - name: Redshift
+  - name: Snowflake
+  - name: Looker
+  - name: Tableau
+  - name: Power BI
   - name: Data Architecture
   - name: Data Lakes
   - name: Data Modeling
@@ -137,6 +150,7 @@ groups:
   - name: LLM Applications
     aliases:
     - LLM Application Development
+  - name: LangChain
   - name: LLM Guardrails
   - name: Long-Horizon Planning
   - name: MCP
@@ -174,6 +188,9 @@ groups:
     aliases:
     - Natural Language Processing
   - name: Product Analytics
+  - name: NumPy
+  - name: pandas
+  - name: TensorFlow
   - name: PyTorch
   - name: Random Forest
   - name: Reinforcement Learning
@@ -236,6 +253,9 @@ groups:
   skills:
   - name: Azure
   - name: GCP
+    aliases:
+    - Google Cloud
+    - Google Cloud Platform
   - name: AIOps
   - name: Alert Noise Reduction
   - name: Alibaba Cloud PAI/EAS
@@ -250,6 +270,7 @@ groups:
   - name: Docker
   - name: Drift Detection
   - name: Event Correlation
+  - name: Terraform
   - name: Grafana
   - name: Incident Management
   - name: Infrastructure As Code

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Weekly tech jobs · Skill Lab{% endblock %}
+{% block content %}
+<h1>Weekly tech jobs across six countries</h1>
+<p>Sunday at 06:00 Beijing time · Previous seven days · Up to 300 jobs</p>
+{% if snapshot %}
+<p>Week ending {{ snapshot.end[:10] }} at 22:00 UTC · {{ snapshot.jobs|length }} postings · {{ snapshot.model }} · {{ snapshot.failed_boards }} unavailable boards · <a href="/api/weekly">JSON</a></p>
+{% if snapshot.jobs|length < 300 %}<p class="warn">Some countries fell short of their quotas. We kept the seven-day cutoff and left those places unfilled.</p>{% endif %}
+{% else %}
+<p class="notice">{% if status == "loading" %}Checking the archive. <a href="/weekly">Refresh this page</a> in a moment.{% elif status == "pending" %}Waiting for the first scheduled snapshot.{% else %}The archive is temporarily unavailable. We will retry automatically.{% endif %} <a href="/analysis">Explore the 500-job US study</a>.</p>
+{% endif %}
+{% if status=='retry' and snapshot %}<p class="warn">The last sync failed. Showing the last verified batch.</p>{% endif %}
+<div class="stats">{% for code, country in countries.items() %}
+<div class="stat"><div class="value">{% if snapshot %}{{ counts[code] }} / {% endif %}{{ quotas[code] }}</div><div class="label">{{ country }} · {% if snapshot %}jobs / {% endif %}weekly target</div></div>
+{% endfor %}</div>
+{% if snapshot %}
+<div class="panel"><label>Country<select id="place"><option value="">All countries</option>{% for code,country in countries.items() %}<option value="{{ code }}">{{ country }}</option>{% endfor %}</select></label>
+<label>Title, company, location or skill<input type="text" id="query" autocomplete="off"></label><strong id="total" aria-live="polite"></strong></div>
+<p class="small muted">DeepSeek labels mentions in selected excerpts. “Partial” means the text limit was reached. A tool may be one of several alternatives. Check the employer’s requirements.</p>
+{% for job in snapshot.jobs %}
+<article class="panel" style="overflow-wrap:anywhere" data-place="{{ job.country }}">
+<h3><a href="{{ job.url }}" target="_blank" rel="noopener noreferrer">{{ job.title }} ↗</a></h3>
+<div>{{ job.company }} · {{ job.location }} · {{ job.date[:10] }}</div>
+{% if job.status != "classified" %}<p class="muted small">{{ {"partial":"Partial extraction","failed":"Classification unavailable","no_hits":"No tracked technology matched"}[job.status] }}</p>{% endif %}
+{% for kind, group in job.claims|groupby("kind") %}<div class="small"><strong>{{ kind|capitalize }}</strong> · {{ group|map(attribute="skill")|join(", ") }}</div>{% endfor %}
+</article>{% endfor %}
+<script>
+const place=document.getElementById("place"), query=document.getElementById("query");
+function applyFilters(){
+  let count=0;
+  for (const el of document.querySelectorAll("article[data-place]")){
+    el.hidden=Boolean(place.value && el.dataset.place!==place.value)||!el.textContent.toLowerCase().includes(query.value.trim().toLowerCase());
+    if (!el.hidden) count++;
+  }
+  document.getElementById("total").textContent=count+" jobs";
+}
+place.onchange=applyFilters;query.oninput=applyFilters;applyFilters();
+</script>
+{% endif %}
+{% endblock %}

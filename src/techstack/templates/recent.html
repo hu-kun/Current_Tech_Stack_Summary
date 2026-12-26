@@ -16,6 +16,7 @@
 @media(max-width:720px) {.job-tools,.job-entry {grid-template-columns:1fr}.job-entry {gap:4px}}
 </style>
 <h1>500 US tech jobs</h1>
+{% if analysis %}<p><a href="/analysis">How the model classified these mentions</a> · <a href="/weekly">See six-country weekly jobs</a></p>{% endif %}
 <p><strong>{{ companies }} employers</strong> · First published from {{ catalog.start[:10] }} at {{ catalog.start[11:16] }} to {{ catalog.end[:10] }} at {{ catalog.end[11:16] }} UTC.</p>
 <p class="muted small">This snapshot includes jobs with a US location. Technology names are text matches. The years cue uses the first numeric experience phrase we detected, which can describe one skill or a degree option. Check the posting for full requirements and visa eligibility.</p>
 {% if days|length > 1 %}<p>Snapshots {% for d in days %}<a href="/recent?day={{ d }}">{{ d }}</a> {% endfor %}</p>{% endif %}
@@ -23,6 +24,10 @@
   <label>Search titles, companies, locations and tools<input id="term" type="text" autocomplete="off" placeholder="e.g. Python SQL"></label>
   <label>Job family<select id="family"><option value="">All families</option>{% for f in families %}<option>{{ f }}</option>{% endfor %}</select></label>
   <label>Title level<select id="level"><option value="">All levels</option>{% for l in levels %}<option>{{ l }}</option>{% endfor %}</select></label>
+  {% if analysis %}
+  <label>Detected technology<select id="tool"><option value="">All tools</option>{% for t in tools %}<option>{{ t }}</option>{% endfor %}</select></label>
+  <label>AI prediction<select id="kind"><option value="">Any prediction</option>{% for k in ["required","preferred","duty","example","uncertain","other"] %}<option value="{{ k }}">{{ k|capitalize }}</option>{% endfor %}</select></label>
+  {% endif %}
   <label class="check"><input type="checkbox" id="early"> Mentions 1–3 years and has no senior or lead title marker</label>
 </div>
 <div class="job-head"><strong id="count" aria-live="polite">500 jobs</strong>
@@ -36,6 +41,11 @@
   <div class="small">{{ job.location }}<br><span class="muted">{{ job.family }} · {{ job.level }}</span></div>
   <div class="small">Posted {{ job.posted[:10] }}<br><span class="muted">{% if job.years is not none %}Experience cue · {{ job.years }} yr{% else %}No years cue detected{% endif %}</span></div>
   {% if job.mentions %}<div class="tags">{{ job.mentions|join(" · ") }}</div>{% endif %}
+  {% if analysis %}<details class="small" style="grid-column:1/-1">
+    <summary>AI predictions · {{ analysis[job.id]|length }} tools</summary>
+    {% for c in analysis[job.id] %}<div data-tool="{{ c.skill }}" data-kind="{{ c.kind }}"><strong>{{ c.skill }}</strong> · {{ c.kind }}{% if c.choice_cue %} · possible alternative{% endif %} · source line {{ c.line }}</div>
+    {% else %}No tracked technology detected.{% endfor %}
+  </details>{% endif %}
 </article>
 {% endfor %}
 </div>
@@ -43,12 +53,13 @@
 (() => {
   const get = id => document.getElementById(id);
   const list = get("openings");
-  const items = Array.from(list.children, el => ({el, text:el.textContent.toLowerCase(), d:el.dataset}));
+  const items = Array.from(list.children, el => ({el, text:el.textContent.toLowerCase(), d:el.dataset, claims:Array.from(el.querySelectorAll("[data-tool]"),e=>e.dataset)}));
   function filter(){
     const terms = get("term").value.toLowerCase().trim().split(/\s+/);
     let n = 0;
-    for (const {el,text,d} of items) {
-      el.hidden = !terms.every(t => text.includes(t)) || (get("family").value && d.family !== get("family").value)
+    const tool=get("tool")?.value, kind=get("kind")?.value;
+    for (const {el,text,d,claims} of items) {
+      el.hidden = (!!(tool || kind) && !claims.some(c => (!tool || c.tool===tool) && (!kind || c.kind===kind))) || !terms.every(t => text.includes(t)) || (get("family").value && d.family !== get("family").value)
         || (get("level").value && d.level !== get("level").value) || (get("early").checked && d.early !== "1");
       if (!el.hidden) n++;
     }
@@ -64,10 +75,14 @@
   get("order").addEventListener("change", sort);
   get("reset").addEventListener("click", () => {
     for(const id of ["family","level","term"]) get(id).value="";
+    if(get("tool")) {get("tool").value="";get("kind").value="";}
     get("early").checked=false;
     get("order").value="default";
     sort(); filter();
   });
+  if (get("tool") && location.hash.startsWith("#tool-")) {
+    try {get("tool").value=decodeURIComponent(location.hash.slice(6));} catch {}
+  }
   filter();
 })();
 </script>

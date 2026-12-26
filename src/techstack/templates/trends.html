@@ -2,6 +2,7 @@
 {% from "_macros.html" import filter_fields, skill_table, sample_summary %}
 {% block title %}Trends · Tech Stack Summary{% endblock %}
 {% block content %}
+{% if recent_enabled %}<p><a href="/analysis">See AI results for 500 US jobs</a> · <a href="/weekly">Track weekly openings in six countries</a></p>{% endif %}
 <h1>Skill trends by first-observed period</h1>
 <p class="muted">
   Trend periods count postings by <code>first_observed_at</code> (when this service first saw them),

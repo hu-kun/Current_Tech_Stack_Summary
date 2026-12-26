@@ -1,5 +1,7 @@
 """Dated public metadata catalogs, isolated from the qualification comparison."""
 import csv
+from collections import Counter
+from hashlib import sha256
 from datetime import datetime, timedelta
 import io
 import json
@@ -45,6 +47,39 @@ def register(app, templates, context):
         return
     latest = next(reversed(catalogs))
     load_catalog(catalogs[latest])
+    analysis_file = sorted(Path("config/analysis").glob("????-??-??.json"))[-1]
+    day_ai = analysis_file.stem
+    analysis = json.loads(analysis_file.read_text())
+    jobs = load_catalog(catalogs[day_ai])["jobs"]
+    mapped = {r["id"]:r["claims"] for r in analysis["jobs"]}
+    if (analysis["catalog"] != sha256(catalogs[day_ai].read_bytes()).hexdigest()
+            or len(analysis["jobs"]) != 500 or set(mapped) != {j["id"] for j in jobs}
+            or any(len({c["skill"] for c in claims}) != len(claims)
+                   or any(c["skill"] not in analysis["tools"] or not 0 <= c["start"] < c["end"]
+                          for c in claims) for claims in mapped.values())):
+        raise ValueError("Model output and catalog do not match")
+
+    @app.get("/api/analysis")
+    def api_analysis():
+        return analysis
+
+    @app.get("/analysis")
+    def analysis_page(request: Request):
+        stats = {s: Counter() for s in analysis["tools"]}
+        required = 0
+        for claims in mapped.values():
+            required += any(c["kind"]=="required" for c in claims)
+            for c in claims:
+                stats[c["skill"]][c["kind"]] += 1
+        ranking = sorted(stats.items(), key=lambda pair: (-pair[1]["required"], pair[0]))
+        return templates.TemplateResponse(request, "analysis.html", context(
+            request, active_nav="analysis", release=None, data=analysis, day=day_ai,
+            ranking=ranking, required=required, covered=sum(bool(v) for v in mapped.values()),
+            notes=[
+                "Each job contributes once per tool. Required takes priority over preferred, duty, example, uncertain and other mentions, in that order.",
+                "A requirement can be one of several alternatives. Source lines refer to normalized descriptions captured for this snapshot. Live postings may change.",
+                "The 16 comparison jobs and the synthetic replay keep their own labels. The weekly batch uses a different model and sampling method.",
+            ]))
 
     def read(day):
         if day not in catalogs:
@@ -56,7 +91,7 @@ def register(app, templates, context):
         data = read(day)
         rows = data["jobs"]
         return templates.TemplateResponse(request, "recent.html", context(
-            request, active_nav="recent", release=None, catalog=data, day=day,
+            request, active_nav="recent", release=None, catalog=data, day=day, tools=analysis["tools"], analysis=mapped if day==day_ai else {},
             days=list(reversed(catalogs)), companies=len({j["company"] for j in rows}),
             families=sorted({j["family"] for j in rows}), levels=sorted({j["level"] for j in rows}),
             notes=[

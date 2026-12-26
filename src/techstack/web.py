@@ -10,6 +10,7 @@ read to prefill the learning form.
 from __future__ import annotations
 
 import os
+import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Sequence
@@ -573,7 +574,15 @@ def create_app(
                 with app.state.session_factory() as session:
                     public_positions.check(session.scalar(text("SHOW transaction_read_only")) == "on")
                     public_positions.verify_public_database(session, positions)
-            yield
+                weekly.initialize(url)
+                app.state.weekly_status = "loading"
+                task = asyncio.create_task(weekly.monitor(app, url))
+            try:
+                yield
+            finally:
+                if facts_mode:
+                    task.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
         finally:
             engine.dispose()
 
@@ -628,8 +637,9 @@ def create_app(
         return context
 
     if facts_mode:
-        from . import recent
+        from . import recent, weekly
 
+        weekly.register(app, templates, lambda request, **kw: page_context(request, ReportFilters(), {}, **kw))
         recent.register(app, templates, lambda request, **kw: page_context(request, ReportFilters(), {}, **kw))
 
     def session_scope():
