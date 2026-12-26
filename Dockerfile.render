@@ -10,7 +10,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY README.md alembic.ini ./
 COPY alembic ./alembic
-COPY config/demo.yaml ./config/demo.yaml
+COPY config/us_boards.yaml config/us_positions.json ./config/
 COPY evaluation/replay_fixture.yaml evaluation/skill_vocabulary.yaml ./evaluation/
 COPY src ./src
 RUN uv sync --frozen --no-dev

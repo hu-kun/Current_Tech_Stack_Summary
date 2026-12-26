@@ -1,0 +1,21 @@
+source: greenhouse
+boards:
+- token: anthropic
+  company: Anthropic
+- token: sofi
+  company: SoFi
+- token: waymo
+  company: Waymo
+- token: brex
+  company: Brex
+- token: discord
+  company: Discord
+- token: figma
+  company: Figma
+- token: spacex
+  company: SpaceX
+- token: coinbase
+  company: Coinbase
+- token: databricks
+  company: Databricks
+report_defaults: {}

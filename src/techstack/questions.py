@@ -598,7 +598,7 @@ def _template_answer(
                 if len(rows) == 1:
                     row = rows[0]
                     parts.append(
-                        f"In {row['period']}, {skill_name} is required in "
+                        f"In {row['period']}, {skill_name} appears in a required skill group (including alternatives) in "
                         f"{row['required_count']} of {row['postings']} comparable "
                         f"postings ({_pct(row['required_share'])}); preferred in "
                         f"{row['preferred_count']}."
@@ -639,7 +639,7 @@ def _template_answer(
                     )
                     continue
                 sentence = (
-                    f"{row['skill_name']} is required in {row['required_count']} of "
+                    f"{row['skill_name']} appears in a required skill group (including alternatives) in {row['required_count']} of "
                     f"{denominator} comparable postings ({_pct(row['required_share'])})"
                 )
                 if row["preferred_count"]:
@@ -650,7 +650,7 @@ def _template_answer(
                 parts.append(sentence + ".")
         else:
             listed = "; ".join(
-                f"{row['skill_name']} {_pct(row['required_share'])} required"
+                f"{row['skill_name']} {_pct(row['required_share'])} in required groups"
                 for row in skill_rows
             )
             parts.append(

@@ -69,6 +69,7 @@
   <strong>Published snapshot {{ dataset.snapshot_id }}.</strong>
   Scope: {{ dataset.scope_label }}. Observed: {{ dataset.observed_at_utc or 'unknown' }}.
   State: {{ dataset.state }}.
+  {% if release %}Only the selected skill groups are scored. Experience and other eligibility criteria are excluded.{% endif %}
 </div>
 {% endif %}
 
@@ -225,6 +226,13 @@
         {% if job.cohorts %}<span class="badge">{{ job.cohorts | join(' + ') }}</span>{% endif %}
       </p>
 
+      {% if release and job.url in release.by_url %}
+      {% set source = release.by_url[job.url] %}
+      <p class="small"><a href="{{ job.url }}" target="_blank" rel="noopener noreferrer">Employer posting ↗</a> ·
+        {% if source.years %}{{ source.years }}+ years listed{% else %}No numeric minimum captured{% endif %}
+        {% if source.publication %} · First published {{ source.publication[:10] }}{% endif %}
+      </p>
+      {% endif %}
       {% if job.covered_before is not none %}
       <p class="small">
         Covered before: <strong>{{ 'yes' if job.covered_before else 'no' }}</strong> ·

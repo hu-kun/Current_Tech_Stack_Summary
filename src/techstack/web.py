@@ -44,6 +44,7 @@ from .comparison import (
     rank_skill_pairs,
 )
 from .config import get_database_url, load_config
+from . import public_positions
 from .db import create_db_engine, create_session_factory
 from .snapshots import (
     SnapshotError,
@@ -214,7 +215,7 @@ PORTAL_NOTES = [
     "history begins when the service started observing boards.",
     "A skill missing from a profile or a posting means it was not reported; it does "
     "not mean the person lacks it or the posting does not mention it.",
-    "Excerpts come from public job descriptions; review source terms before publishing.",
+    "Check each employer’s posting for current requirements and availability.",
 ]
 
 
@@ -543,16 +544,35 @@ def create_app(
 ) -> FastAPI:
     config = _LazyConfig(config_path)
     public_demo_flag = _request_public_demo(public_demo)
+    facts_mode = os.environ.get("TECHSTACK_PUBLIC_FACTS") == "1"
+    if facts_mode and public_demo_flag:
+        raise RuntimeError("Select a single public data mode")
+    report_options = public_positions.REPORT_OPTIONS if facts_mode else {}
+    positions = public_positions.positions() if facts_mode else []
+    facts_by_url = {r["url"]: r for r in positions}
+    release = {
+        "count": len(positions),
+        "employers": len({r["board"] for r in positions}),
+        "date": max((r["observed"][:10] for r in positions), default=None),
+        "by_url": facts_by_url,
+    } if facts_mode else None
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        engine = create_db_engine(get_database_url(database_url))
+        url = get_database_url(database_url)
+        if facts_mode:
+            public_positions.check_database_url(url)
+        engine = create_db_engine(url)
         app.state.engine = engine
         app.state.session_factory = create_session_factory(engine)
         app.state.config = config.get()
         app.state.embedder = embedder
         app.state.public_demo = public_demo_flag
         try:
+            if facts_mode:
+                with app.state.session_factory() as session:
+                    public_positions.check(session.scalar(text("SHOW transaction_read_only")) == "on")
+                    public_positions.verify_public_database(session, positions)
             yield
         finally:
             engine.dispose()
@@ -596,6 +616,7 @@ def create_app(
             "filters": filters,
             "filter_form": filter_form,
             "notes": PORTAL_NOTES,
+            "release": release,
             "synthetic": False,
             "provenance_code": None,
             "fixture_id": None,
@@ -609,6 +630,8 @@ def create_app(
         return request_session_scope(app)
 
     def legacy_synthetic_info(session: Any) -> dict[str, Any]:
+        if facts_mode:
+            return {"synthetic": False, "provenance_code": "collected", "fixture_id": None}
         if public_demo_flag:
             _assert_public_demo_database(session)
             return {
@@ -636,7 +659,7 @@ def create_app(
                 report = build_skill_report(
                     session,
                     configured_boards=config.boards,
-                    options=SkillReportOptions(filters=filters, top_n=15),
+                    options=SkillReportOptions(**report_options, filters=filters, top_n=15),
                 )
                 latest_run = _latest_run(session)
                 total_active = int(
@@ -684,6 +707,7 @@ def create_app(
                     session,
                     configured_boards=config.boards,
                     options=SkillReportOptions(
+                        **report_options,
                         filters=filters, top_n=top, period=period
                     ),
                 )
@@ -815,6 +839,7 @@ def create_app(
                         session,
                         query,
                         options=SearchOptions(
+                            **report_options,
                             filters=filters, mode=mode, limit=limit
                         ),
                         embedder=app.state.embedder,
@@ -899,7 +924,7 @@ def create_app(
         filters, filter_form = _filters_from_params(
             config, location, role_regex, company, include_inactive
         )
-        profile = LearningProfile() if public_demo_flag else load_profile()
+        profile = LearningProfile() if public_demo_flag or facts_mode else load_profile()
         with session_scope() as session:
             synthetic_info = legacy_synthetic_info(session)
         return _learning_response(
@@ -949,6 +974,7 @@ def create_app(
                 synthetic_info = legacy_synthetic_info(session)
                 report = build_learning_report(
                     session,
+                    **report_options,
                     configured_boards=config.boards,
                     filters=filters,
                     user_skills=user_skills,
@@ -1043,7 +1069,7 @@ def create_app(
             _form_bool(form, "include_inactive"),
         )
         question = (_form_text(form, "q", "") or "").strip()
-        llm = _form_bool(form, "llm")
+        llm = not facts_mode and _form_bool(form, "llm")
         error: str | None = None
         result: dict[str, Any] | None = None
         llm_note: str | None = None
@@ -1073,6 +1099,7 @@ def create_app(
                         question,
                         configured_boards=config.boards,
                         options=QuestionOptions(
+                            **report_options,
                             filters=filters,
                             search_limit=limit,
                         ),
@@ -1112,10 +1139,11 @@ def create_app(
             report = build_skill_report(
                 session,
                 configured_boards=config.boards,
-                options=SkillReportOptions(filters=filters, top_n=10),
+                options=SkillReportOptions(**report_options, filters=filters, top_n=10),
             )
             learning_report = build_learning_report(
                 session,
+                **report_options,
                 configured_boards=config.boards,
                 filters=filters,
                 user_skills=("Python", "SQL"),
@@ -1236,9 +1264,9 @@ def create_app(
         exercise = build_weekend_exercise(
             trial_keys, reported_profile=reported_clean
         )
-        display_names: dict[str, str] = {}
+        display_names = {normalize_skill(name)[0]: name for name in dataset["candidate_skills"]}
         for key in (*result.reported_skills, *result.trial_skills):
-            display_names[key] = _display_skill_name(key)
+            display_names.setdefault(key, _display_skill_name(key))
         for job in result.jobs:
             for group in job.required_groups:
                 for skill in group:
@@ -1259,7 +1287,7 @@ def create_app(
             if not key:
                 continue
             candidate_choices.append(
-                {"key": key, "name": _display_skill_name(key)}
+                {"key": key, "name": display_names[key]}
             )
         jobs_to_show = [
             job
@@ -1571,6 +1599,15 @@ def create_app(
         detail = _snapshot_posting_detail(app, snapshot_id, posting_id)
         if detail is None:
             raise HTTPException(status_code=404, detail="posting not found")
+        if facts_mode and snapshot_id != SAMPLE_SNAPSHOT_ID:
+            row = facts_by_url[detail["url"]]
+            detail["fact_source"] = {
+                "description": "Normalized summary. Evidence offsets refer to the summary.",
+                "original_greenhouse_hash": row["source_hash"],
+                "lines_in_normalized_original": row["groups"],
+                "min_years": row["years"],
+                "years_line": row["years_line"],
+            }
         return _no_store(JSONResponse(detail))
 
     @app.get("/api/skills")
@@ -1592,6 +1629,7 @@ def create_app(
                     session,
                     configured_boards=config.boards,
                     options=SkillReportOptions(
+                        **report_options,
                         filters=filters, top_n=top, period=period
                     ),
                 )
@@ -1616,6 +1654,7 @@ def create_app(
                     session,
                     payload.q,
                     options=SearchOptions(
+                        **report_options,
                         filters=filters,
                         mode=payload.mode,
                         limit=payload.limit,
@@ -1654,6 +1693,7 @@ def create_app(
                 synthetic_info = legacy_synthetic_info(session)
                 report = build_learning_report(
                     session,
+                    **report_options,
                     configured_boards=config.boards,
                     filters=filters,
                     user_skills=parse_skills_text(skills_text),
@@ -1683,6 +1723,7 @@ def create_app(
                     payload.q,
                     configured_boards=config.boards,
                     options=QuestionOptions(
+                        **report_options,
                         filters=filters, search_limit=payload.limit
                     ),
                     embedder=app.state.embedder,

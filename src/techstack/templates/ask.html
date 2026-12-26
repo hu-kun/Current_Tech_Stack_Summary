@@ -18,11 +18,11 @@
     <input type="number" name="limit" min="1" max="20" value="{{ limit }}">
   </label>
   {{ filter_fields(filter_form) }}
-  <label class="check">
+  {% if not release %}<label class="check">
     <input type="checkbox" name="llm" {% if llm %}checked{% endif %}>
     Summarize with DeepSeek (uses API key if configured)
   </label>
-  <button type="submit">Ask</button>
+  {% endif %}<button type="submit">Ask</button>
 </form>
 
 {% if llm_note %}<div class="warn small">{{ llm_note }}</div>{% endif %}

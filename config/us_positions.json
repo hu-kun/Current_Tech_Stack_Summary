@@ -1,0 +1,1002 @@
+[
+  {
+    "board": "discord",
+    "id": "8942144002",
+    "internal_id": 6583240002,
+    "title": "Data Engineer",
+    "location": "San Francisco Bay Area",
+    "url": "https://job-boards.greenhouse.io/discord/jobs/8942144002",
+    "publication": "2026-11-25T20:13:44-05:00",
+    "updated": "2026-12-08T14:53:31-05:00",
+    "source_hash": "6cc898ff414545a142d2c725c9bdcee699721c8813770a1d92a268ea2302b35a",
+    "observed": "2026-12-26T03:04:43.790015+00:00",
+    "years": 2,
+    "years_line": 18,
+    "groups": [
+      {
+        "line": 19,
+        "kind": "required",
+        "skills": [
+          "Data Modeling"
+        ]
+      },
+      {
+        "line": 20,
+        "kind": "required",
+        "skills": [
+          "SQL"
+        ]
+      },
+      {
+        "line": 21,
+        "kind": "required",
+        "skills": [
+          "Version Control"
+        ]
+      },
+      {
+        "line": 21,
+        "kind": "required",
+        "skills": [
+          "CI/CD"
+        ]
+      },
+      {
+        "line": 28,
+        "kind": "preferred",
+        "skills": [
+          "dbt"
+        ]
+      },
+      {
+        "line": 28,
+        "kind": "preferred",
+        "skills": [
+          "BigQuery"
+        ]
+      },
+      {
+        "line": 30,
+        "kind": "preferred",
+        "skills": [
+          "Product Analytics"
+        ]
+      }
+    ]
+  },
+  {
+    "board": "discord",
+    "id": "8691572002",
+    "internal_id": 6472662002,
+    "title": "Staff Data Engineer",
+    "location": "San Francisco Bay Area",
+    "url": "https://job-boards.greenhouse.io/discord/jobs/8691572002",
+    "publication": "2026-08-10T13:56:48-04:00",
+    "updated": "2026-12-08T14:53:31-05:00",
+    "source_hash": "80b585b3ed5f14ea3e36bd262da038c828241074bffaf1b6532be9ffd19917cb",
+    "observed": "2026-12-26T03:04:43.790015+00:00",
+    "years": 7,
+    "years_line": 15,
+    "groups": [
+      {
+        "line": 15,
+        "kind": "required",
+        "skills": [
+          "Data Pipeline Development"
+        ]
+      },
+      {
+        "line": 16,
+        "kind": "required",
+        "skills": [
+          "SQL"
+        ]
+      },
+      {
+        "line": 16,
+        "kind": "required",
+        "skills": [
+          "Python"
+        ]
+      },
+      {
+        "line": 17,
+        "kind": "required",
+        "skills": [
+          "Data Modeling"
+        ]
+      },
+      {
+        "line": 20,
+        "kind": "required",
+        "skills": [
+          "Version Control"
+        ]
+      },
+      {
+        "line": 20,
+        "kind": "required",
+        "skills": [
+          "CI/CD"
+        ]
+      },
+      {
+        "line": 28,
+        "kind": "preferred",
+        "skills": [
+          "Semantic Layer"
+        ]
+      }
+    ]
+  },
+  {
+    "board": "coinbase",
+    "id": "8180833",
+    "internal_id": 3540099,
+    "title": "Senior Market Data Engineer",
+    "location": "Remote - USA",
+    "url": "https://www.coinbase.com/careers/positions/8180833?gh_jid=8180833",
+    "publication": "2026-09-04T17:31:02-04:00",
+    "updated": "2026-12-15T21:32:04-05:00",
+    "source_hash": "f8d5cc1b16d87423b6381ee932face6badb5d84c9bc445156b2344b38c6cddb0",
+    "observed": "2026-12-26T03:04:36.559038+00:00",
+    "years": 3,
+    "years_line": 10,
+    "groups": [
+      {
+        "line": 10,
+        "kind": "required",
+        "skills": [
+          "Low-Latency Systems"
+        ]
+      },
+      {
+        "line": 11,
+        "kind": "required",
+        "skills": [
+          "Market Data Infrastructure"
+        ]
+      },
+      {
+        "line": 12,
+        "kind": "required",
+        "skills": [
+          "Java",
+          "C++"
+        ]
+      },
+      {
+        "line": 12,
+        "kind": "required",
+        "skills": [
+          "High-Throughput Messaging"
+        ]
+      },
+      {
+        "line": 13,
+        "kind": "required",
+        "skills": [
+          "Market Data Protocols"
+        ]
+      }
+    ]
+  },
+  {
+    "board": "waymo",
+    "id": "7438328",
+    "internal_id": 3308622,
+    "title": "Senior Data Engineer",
+    "location": "Mountain View, California, USA",
+    "url": "https://careers.withwaymo.com/jobs?gh_jid=7438328",
+    "publication": "2025-12-09T16:11:59-05:00",
+    "updated": "2026-12-07T14:48:02-05:00",
+    "source_hash": "4e8bafedf84779e13666a514e490d291107b0c56943e8a28205d6bc647801ad0",
+    "observed": "2026-12-26T03:05:13.577777+00:00",
+    "years": 6,
+    "years_line": 9,
+    "groups": [
+      {
+        "line": 11,
+        "kind": "required",
+        "skills": [
+          "Data Warehouses",
+          "Data Lakes"
+        ]
+      },
+      {
+        "line": 12,
+        "kind": "required",
+        "skills": [
+          "Relational Databases"
+        ]
+      },
+      {
+        "line": 12,
+        "kind": "required",
+        "skills": [
+          "NoSQL"
+        ]
+      },
+      {
+        "line": 13,
+        "kind": "required",
+        "skills": [
+          "Data Modeling"
+        ]
+      },
+      {
+        "line": 13,
+        "kind": "required",
+        "skills": [
+          "Data Governance"
+        ]
+      },
+      {
+        "line": 14,
+        "kind": "required",
+        "skills": [
+          "SQL"
+        ]
+      },
+      {
+        "line": 14,
+        "kind": "required",
+        "skills": [
+          "Python",
+          "C++",
+          "Java"
+        ]
+      },
+      {
+        "line": 16,
+        "kind": "preferred",
+        "skills": [
+          "Distributed Data Processing"
+        ]
+      }
+    ]
+  },
+  {
+    "board": "sofi",
+    "id": "8040823003",
+    "internal_id": 5906132003,
+    "title": "Senior Data Engineer",
+    "location": "Cottonwood Heights, Utah, United States",
+    "url": "https://sofi.com/careers/job/8040823003?gh_jid=8040823003",
+    "publication": "2026-10-23T17:07:04-04:00",
+    "updated": "2026-12-02T19:12:14-05:00",
+    "source_hash": "dbca48b33338499a2280d69159e9d7b1f91adf27bc04111f75be315be8a70922",
+    "observed": "2026-12-26T03:05:04.626926+00:00",
+    "years": 4,
+    "years_line": 26,
+    "groups": [
+      {
+        "line": 26,
+        "kind": "required",
+        "skills": [
+          "SQL"
+        ]
+      },
+      {
+        "line": 26,
+        "kind": "required",
+        "skills": [
+          "Python"
+        ]
+      },
+      {
+        "line": 26,
+        "kind": "required",
+        "skills": [
+          "Data Warehouses"
+        ]
+      },
+      {
+        "line": 27,
+        "kind": "required",
+        "skills": [
+          "Data Pipeline Development"
+        ]
+      },
+      {
+        "line": 28,
+        "kind": "required",
+        "skills": [
+          "Data Modeling"
+        ]
+      },
+      {
+        "line": 31,
+        "kind": "required",
+        "skills": [
+          "Workflow Orchestration"
+        ]
+      },
+      {
+        "line": 34,
+        "kind": "preferred",
+        "skills": [
+          "Fraud Operations"
+        ]
+      }
+    ]
+  },
+  {
+    "board": "sofi",
+    "id": "7963974003",
+    "internal_id": 5871713003,
+    "title": "Senior Data Engineer- People Analytics",
+    "location": "United States",
+    "url": "https://sofi.com/careers/job/7963974003?gh_jid=7963974003",
+    "publication": "2026-08-24T15:37:13-04:00",
+    "updated": "2026-12-02T19:10:24-05:00",
+    "source_hash": "f60e0f862b41dab0af90d46a73aab7c7cf4e865d6d7d0d5e5e14a98fed64f6e6",
+    "observed": "2026-12-26T03:05:04.626926+00:00",
+    "years": 5,
+    "years_line": 25,
+    "groups": [
+      {
+        "line": 26,
+        "kind": "required",
+        "skills": [
+          "Python"
+        ]
+      },
+      {
+        "line": 26,
+        "kind": "required",
+        "skills": [
+          "SQL"
+        ]
+      },
+      {
+        "line": 26,
+        "kind": "required",
+        "skills": [
+          "dbt"
+        ]
+      },
+      {
+        "line": 26,
+        "kind": "required",
+        "skills": [
+          "Airflow"
+        ]
+      },
+      {
+        "line": 26,
+        "kind": "required",
+        "skills": [
+          "GitLab"
+        ]
+      },
+      {
+        "line": 28,
+        "kind": "required",
+        "skills": [
+          "Data Modeling"
+        ]
+      },
+      {
+        "line": 28,
+        "kind": "required",
+        "skills": [
+          "CI/CD"
+        ]
+      },
+      {
+        "line": 30,
+        "kind": "required",
+        "skills": [
+          "Access Control"
+        ]
+      },
+      {
+        "line": 31,
+        "kind": "preferred",
+        "skills": [
+          "AI Agents"
+        ]
+      },
+      {
+        "line": 31,
+        "kind": "preferred",
+        "skills": [
+          "LLM-Assisted Analytics"
+        ]
+      }
+    ]
+  },
+  {
+    "board": "spacex",
+    "id": "8946048002",
+    "internal_id": 6585229002,
+    "title": "Data Engineer, Marketing",
+    "location": "San Francisco, CA",
+    "url": "https://boards.greenhouse.io/spacex/jobs/8946048002?gh_jid=8946048002",
+    "publication": "2026-12-01T13:55:06-05:00",
+    "updated": "2026-12-12T18:48:43-05:00",
+    "source_hash": "7a1b11e55609306db58fce27eccb115ff2d166381e089b45594d4fa1148385e2",
+    "observed": "2026-12-26T03:05:09.712216+00:00",
+    "years": 5,
+    "years_line": 13,
+    "groups": [
+      {
+        "line": 14,
+        "kind": "required",
+        "skills": [
+          "SQL"
+        ]
+      },
+      {
+        "line": 14,
+        "kind": "required",
+        "skills": [
+          "Python"
+        ]
+      },
+      {
+        "line": 15,
+        "kind": "required",
+        "skills": [
+          "Data Pipeline Development"
+        ]
+      },
+      {
+        "line": 15,
+        "kind": "required",
+        "skills": [
+          "Predictive Modeling"
+        ]
+      },
+      {
+        "line": 16,
+        "kind": "required",
+        "skills": [
+          "Incrementality Testing",
+          "Holdout Testing"
+        ]
+      },
+      {
+        "line": 18,
+        "kind": "preferred",
+        "skills": [
+          "Media Mix Modeling"
+        ]
+      }
+    ]
+  },
+  {
+    "board": "spacex",
+    "id": "8920514002",
+    "internal_id": 6574385002,
+    "title": "Data Engineer (Starlink)",
+    "location": "Redmond, WA",
+    "url": "https://boards.greenhouse.io/spacex/jobs/8920514002?gh_jid=8920514002",
+    "publication": "2026-11-02T15:33:12-05:00",
+    "updated": "2026-12-12T18:48:43-05:00",
+    "source_hash": "1cc8346396bbf96e2af12113e13e5e13028161d06743687aa86d09d19374ba27",
+    "observed": "2026-12-26T03:05:09.712216+00:00",
+    "years": 1,
+    "years_line": 14,
+    "groups": [
+      {
+        "line": 15,
+        "kind": "required",
+        "skills": [
+          "Object-Oriented Programming"
+        ]
+      },
+      {
+        "line": 20,
+        "kind": "preferred",
+        "skills": [
+          "Stream Processing"
+        ]
+      },
+      {
+        "line": 21,
+        "kind": "preferred",
+        "skills": [
+          "Predictive Modeling"
+        ]
+      },
+      {
+        "line": 21,
+        "kind": "preferred",
+        "skills": [
+          "ML Pipeline Development"
+        ]
+      },
+      {
+        "line": 22,
+        "kind": "preferred",
+        "skills": [
+          "ETL"
+        ]
+      }
+    ]
+  },
+  {
+    "board": "databricks",
+    "id": "8410762002",
+    "internal_id": 6358378002,
+    "title": "AI Engineer – Forward Deployed Engineering (AI FDE)",
+    "location": "United States",
+    "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8410762002",
+    "publication": "2026-12-14T16:42:19-05:00",
+    "updated": "2026-12-22T19:12:19-05:00",
+    "source_hash": "d34cd62816f8f86736b9623327e68328b412aacdad42508efc7f169dfa3fcd2a",
+    "observed": "2026-12-26T03:04:31.703469+00:00",
+    "years": null,
+    "years_line": null,
+    "groups": [
+      {
+        "line": 13,
+        "kind": "required",
+        "skills": [
+          "Generative AI"
+        ]
+      },
+      {
+        "line": 14,
+        "kind": "required",
+        "skills": [
+          "AI Evaluation"
+        ]
+      },
+      {
+        "line": 15,
+        "kind": "required",
+        "skills": [
+          "Data Science"
+        ]
+      },
+      {
+        "line": 16,
+        "kind": "required",
+        "skills": [
+          "Model Deployment"
+        ]
+      },
+      {
+        "line": 16,
+        "kind": "required",
+        "skills": [
+          "AWS",
+          "Azure",
+          "GCP"
+        ]
+      },
+      {
+        "line": 20,
+        "kind": "preferred",
+        "skills": [
+          "Databricks"
+        ]
+      },
+      {
+        "line": 20,
+        "kind": "preferred",
+        "skills": [
+          "Spark"
+        ]
+      }
+    ]
+  },
+  {
+    "board": "databricks",
+    "id": "8931449002",
+    "internal_id": 6578760002,
+    "title": "AI Engineer – Forward Deployed Engineering (AI FDE), U.S. Public Sector (Federal Focus)",
+    "location": "Maryland; Virginia; Washington, D.C.",
+    "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8931449002",
+    "publication": "2026-12-08T13:40:47-05:00",
+    "updated": "2026-12-22T19:48:41-05:00",
+    "source_hash": "93e9e62d62631130183f68e50fb8eac0ab705e2b94b11a04b3cae34843095541",
+    "observed": "2026-12-26T03:04:31.703469+00:00",
+    "years": null,
+    "years_line": null,
+    "groups": [
+      {
+        "line": 11,
+        "kind": "required",
+        "skills": [
+          "Generative AI"
+        ]
+      },
+      {
+        "line": 12,
+        "kind": "required",
+        "skills": [
+          "AI Evaluation"
+        ]
+      },
+      {
+        "line": 13,
+        "kind": "required",
+        "skills": [
+          "Data Science"
+        ]
+      },
+      {
+        "line": 14,
+        "kind": "required",
+        "skills": [
+          "Model Deployment"
+        ]
+      },
+      {
+        "line": 14,
+        "kind": "required",
+        "skills": [
+          "AWS",
+          "Azure",
+          "GCP"
+        ]
+      },
+      {
+        "line": 18,
+        "kind": "preferred",
+        "skills": [
+          "Databricks"
+        ]
+      },
+      {
+        "line": 18,
+        "kind": "preferred",
+        "skills": [
+          "Spark"
+        ]
+      }
+    ]
+  },
+  {
+    "board": "figma",
+    "id": "6283943004",
+    "internal_id": 5248382004,
+    "title": "AI Engineer",
+    "location": "San Francisco, CA • New York, NY • United States",
+    "url": "https://boards.greenhouse.io/figma/jobs/6283943004?gh_jid=6283943004",
+    "publication": "2026-12-14T11:00:08-05:00",
+    "updated": "2026-12-14T11:00:08-05:00",
+    "source_hash": "e0794dec0b38cc61a97842f35434a8ea1554e1412aa777518c04147a9f49d1af",
+    "observed": "2026-12-26T03:04:43.082845+00:00",
+    "years": 5,
+    "years_line": 14,
+    "groups": [
+      {
+        "line": 15,
+        "kind": "required",
+        "skills": [
+          "System Design"
+        ]
+      },
+      {
+        "line": 15,
+        "kind": "required",
+        "skills": [
+          "AI Automation"
+        ]
+      },
+      {
+        "line": 15,
+        "kind": "required",
+        "skills": [
+          "Data Architecture"
+        ]
+      },
+      {
+        "line": 16,
+        "kind": "required",
+        "skills": [
+          "SQL"
+        ]
+      },
+      {
+        "line": 16,
+        "kind": "required",
+        "skills": [
+          "Python"
+        ]
+      }
+    ]
+  },
+  {
+    "board": "figma",
+    "id": "6233043004",
+    "internal_id": 5231757004,
+    "title": "AI Engineer, Internal Tools",
+    "location": "San Francisco, CA • New York, NY • United States",
+    "url": "https://boards.greenhouse.io/figma/jobs/6233043004?gh_jid=6233043004",
+    "publication": "2026-10-27T14:11:12-04:00",
+    "updated": "2026-10-27T14:11:12-04:00",
+    "source_hash": "380b35ce91b8b272664d20524e645b90b95a5fdab73132820baf7e8fe9bccfb1",
+    "observed": "2026-12-26T03:04:43.082845+00:00",
+    "years": 5,
+    "years_line": 17,
+    "groups": [
+      {
+        "line": 18,
+        "kind": "required",
+        "skills": [
+          "LLM",
+          "AI Agents",
+          "RAG",
+          "Tool Calling",
+          "Structured Outputs",
+          "AI Evaluation"
+        ]
+      },
+      {
+        "line": 19,
+        "kind": "required",
+        "skills": [
+          "Production AI Engineering"
+        ]
+      },
+      {
+        "line": 20,
+        "kind": "required",
+        "skills": [
+          "Service Integration"
+        ]
+      },
+      {
+        "line": 20,
+        "kind": "required",
+        "skills": [
+          "System Design"
+        ]
+      },
+      {
+        "line": 24,
+        "kind": "preferred",
+        "skills": [
+          "MCP"
+        ]
+      },
+      {
+        "line": 24,
+        "kind": "preferred",
+        "skills": [
+          "Agent Orchestration"
+        ]
+      },
+      {
+        "line": 27,
+        "kind": "preferred",
+        "skills": [
+          "Observability"
+        ]
+      },
+      {
+        "line": 28,
+        "kind": "preferred",
+        "skills": [
+          "OAuth"
+        ]
+      }
+    ]
+  },
+  {
+    "board": "brex",
+    "id": "8606845002",
+    "internal_id": 6437578002,
+    "title": "AI Engineer, Workbench",
+    "location": "San Francisco, California, United States",
+    "url": "https://www.brex.com/careers/8606845002?gh_jid=8606845002",
+    "publication": "2026-06-24T17:03:04-04:00",
+    "updated": "2026-12-01T11:17:59-05:00",
+    "source_hash": "439a70c732369f2f5a76e52971358c299ac32aa0f16944b587f22c363a0ceca4",
+    "observed": "2026-12-26T03:05:03.142510+00:00",
+    "years": 5,
+    "years_line": 19,
+    "groups": [
+      {
+        "line": 20,
+        "kind": "required",
+        "skills": [
+          "AI Agents"
+        ]
+      },
+      {
+        "line": 21,
+        "kind": "required",
+        "skills": [
+          "Software Architecture"
+        ]
+      },
+      {
+        "line": 21,
+        "kind": "required",
+        "skills": [
+          "Service Integration"
+        ]
+      },
+      {
+        "line": 25,
+        "kind": "preferred",
+        "skills": [
+          "Data Modeling"
+        ]
+      },
+      {
+        "line": 28,
+        "kind": "preferred",
+        "skills": [
+          "LLM"
+        ]
+      }
+    ]
+  },
+  {
+    "board": "brex",
+    "id": "8606885002",
+    "internal_id": 6437610002,
+    "title": "AI Engineer, Ecosystem",
+    "location": "Seattle, Washington, United States",
+    "url": "https://www.brex.com/careers/8606885002?gh_jid=8606885002",
+    "publication": "2026-06-24T17:25:10-04:00",
+    "updated": "2026-12-01T11:17:59-05:00",
+    "source_hash": "49609deda420ceb53f3b1aa65c2839f93df08cd4876515a17f8de91431b3616b",
+    "observed": "2026-12-26T03:05:03.142510+00:00",
+    "years": null,
+    "years_line": null,
+    "groups": [
+      {
+        "line": 22,
+        "kind": "required",
+        "skills": [
+          "OAuth"
+        ]
+      },
+      {
+        "line": 22,
+        "kind": "required",
+        "skills": [
+          "RBAC"
+        ]
+      },
+      {
+        "line": 23,
+        "kind": "required",
+        "skills": [
+          "API Integration"
+        ]
+      },
+      {
+        "line": 29,
+        "kind": "preferred",
+        "skills": [
+          "AI Evaluation"
+        ]
+      }
+    ]
+  },
+  {
+    "board": "anthropic",
+    "id": "5057647008",
+    "internal_id": 4398028008,
+    "title": "Applied AI Engineer, Enterprise",
+    "location": "San Francisco, CA | New York City, NY",
+    "url": "https://job-boards.greenhouse.io/anthropic/jobs/5057647008",
+    "publication": "2026-01-08T15:47:40-05:00",
+    "updated": "2026-12-10T15:06:58-05:00",
+    "source_hash": "401646899931d81ddb6ad98c0b921b50e5d017b79205e77ea4c45c397d8e4d62",
+    "observed": "2026-12-26T03:04:33.475405+00:00",
+    "years": 4,
+    "years_line": 17,
+    "groups": [
+      {
+        "line": 18,
+        "kind": "required",
+        "skills": [
+          "LLM"
+        ]
+      },
+      {
+        "line": 18,
+        "kind": "required",
+        "skills": [
+          "Prompt Engineering"
+        ]
+      },
+      {
+        "line": 18,
+        "kind": "required",
+        "skills": [
+          "AI Agent Development"
+        ]
+      },
+      {
+        "line": 18,
+        "kind": "required",
+        "skills": [
+          "AI Evaluation"
+        ]
+      },
+      {
+        "line": 18,
+        "kind": "required",
+        "skills": [
+          "MCP"
+        ]
+      },
+      {
+        "line": 19,
+        "kind": "required",
+        "skills": [
+          "Python",
+          "TypeScript"
+        ]
+      }
+    ]
+  },
+  {
+    "board": "anthropic",
+    "id": "5483945008",
+    "internal_id": 4577397008,
+    "title": "Applied AI Engineer, Commercial",
+    "location": "San Francisco, CA",
+    "url": "https://job-boards.greenhouse.io/anthropic/jobs/5483945008",
+    "publication": "2026-11-18T11:26:55-05:00",
+    "updated": "2026-12-10T15:06:58-05:00",
+    "source_hash": "24588a26efecfcae5ba11d1a9381a0e3c9a0daee05091b68a70484b053d6621e",
+    "observed": "2026-12-26T03:04:33.475405+00:00",
+    "years": 4,
+    "years_line": 19,
+    "groups": [
+      {
+        "line": 19,
+        "kind": "required",
+        "skills": [
+          "LLM Applications"
+        ]
+      },
+      {
+        "line": 19,
+        "kind": "required",
+        "skills": [
+          "Prompt Engineering"
+        ]
+      },
+      {
+        "line": 19,
+        "kind": "required",
+        "skills": [
+          "Context Engineering"
+        ]
+      },
+      {
+        "line": 19,
+        "kind": "required",
+        "skills": [
+          "AI Agent Architecture"
+        ]
+      },
+      {
+        "line": 19,
+        "kind": "required",
+        "skills": [
+          "MCP"
+        ]
+      },
+      {
+        "line": 19,
+        "kind": "required",
+        "skills": [
+          "AI Evaluation"
+        ]
+      },
+      {
+        "line": 19,
+        "kind": "required",
+        "skills": [
+          "Python",
+          "TypeScript"
+        ]
+      }
+    ]
+  }
+]

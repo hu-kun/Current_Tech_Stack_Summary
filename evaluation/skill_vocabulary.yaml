@@ -3,6 +3,8 @@ version: 1
 groups:
 - name: Programming languages and web frameworks
   skills:
+  - name: Java
+  - name: Object-Oriented Programming
   - name: Backend Programming
   - name: C++
   - name: Go
@@ -18,6 +20,14 @@ groups:
   - name: TypeScript
 - name: Software architecture and development
   skills:
+  - name: API Integration
+  - name: Access Control
+  - name: GitLab
+  - name: High-Throughput Messaging
+  - name: Low-Latency Systems
+  - name: OAuth
+  - name: RBAC
+  - name: Version Control
   - name: AI-Assisted Development
   - name: AI-Generated Code Review
   - name: API Development
@@ -43,6 +53,15 @@ groups:
   - name: System Design
 - name: Data engineering and platforms
   skills:
+  - name: BigQuery
+  - name: Data Architecture
+  - name: Data Lakes
+  - name: Data Modeling
+  - name: ETL
+  - name: NoSQL
+  - name: Relational Databases
+  - name: Semantic Layer
+  - name: Workflow Orchestration
   - name: Airflow
   - name: Batch Processing
   - name: Cloud Analytics
@@ -84,6 +103,9 @@ groups:
   - name: Vector Databases
 - name: LLM applications and AI agents
   skills:
+  - name: AI Automation
+  - name: LLM-Assisted Analytics
+  - name: Structured Outputs
   - name: Agent Frameworks
   - name: Agent Memory Management
   - name: Agent Orchestration
@@ -130,6 +152,10 @@ groups:
   - name: Tool Calling
 - name: Machine learning and statistical methods
   skills:
+  - name: Holdout Testing
+  - name: Incrementality Testing
+  - name: Media Mix Modeling
+  - name: Predictive Modeling
   - name: Anomaly Detection
   - name: Behavioral Analytics
   - name: Causal Inference
@@ -208,6 +234,8 @@ groups:
   - name: Product Experimentation
 - name: Cloud platforms and reliability engineering
   skills:
+  - name: Azure
+  - name: GCP
   - name: AIOps
   - name: Alert Noise Reduction
   - name: Alibaba Cloud PAI/EAS
@@ -257,6 +285,9 @@ groups:
   - name: Workload Cost Optimization
 - name: Domain expertise and data governance
   skills:
+  - name: Fraud Operations
+  - name: Market Data Infrastructure
+  - name: Market Data Protocols
   - name: Blockchain
   - name: Data Classification
   - name: Data Governance

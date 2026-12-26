@@ -1,0 +1,79 @@
+"""Smoke-test a public release with only example inputs. Run from the project root."""
+import json
+from pathlib import Path
+import re
+import sys
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+base = sys.argv[1].rstrip("/")
+rows = json.loads(Path("config/us_positions.json").read_text())
+requests = 0
+
+
+def fetch(path, data=None):
+    global requests
+    request = Request(base + path)
+    if data is not None:
+        if path.startswith("/api/"):
+            request.add_header("Content-Type", "application/json")
+            request.data = json.dumps(data).encode()
+        else:
+            request.data = urlencode(data, doseq=True).encode()
+    with urlopen(request, timeout=90) as response:
+        assert response.status == 200 and response.url == base + path, path
+        if data is not None:
+            assert "no-store" in response.headers["Cache-Control"]
+        body = response.read().decode()
+        assert "review_state" not in body and "claim_id" not in body
+        assert 'href="https://example.test/' not in body
+        requests += 1
+        print("PASS", request.get_method(), path, flush=True)
+        return json.loads(body) if path.startswith("/api/") else body
+
+
+assert json.loads(fetch("/healthz"))["status"] == "ok"
+home = fetch("/")
+assert "16 selected US postings" in home and "five fictional jobs" not in home
+assert "16 / 16" in home
+jobs = fetch("/jobs")
+compare = fetch("/compare")
+for r in rows:
+    assert r["url"] in jobs and r["url"] in compare
+for path in ["/trends", "/learning", "/compare/changes", "/ask", "/sample"]:
+    assert "16 selected US postings" in fetch(path)
+for path in ["/replay", "/replay/blind-review", "/compare?mode=sample"]:
+    html = fetch(path)
+    assert "synthetic" in html.lower() and "16 selected US postings" not in html
+coverage = fetch("/api/snapshots/1/coverage")
+assert coverage["synthetic"] is False and coverage["provenance_code"] == "collected"
+assert coverage["coverage"]["scorable_by_cohort"] == {"AI":8, "DE":8}
+assert coverage["coverage"]["combined_scorable"] == 16
+assert coverage["observed_at_utc"][:10] == rows[0]["observed"][:10]
+report = fetch("/api/skills")
+assert report["sample"]["extracted_postings"] == 16 and report["synthetic"] is False
+python_count = sum(any(g["kind"] == "required" and "Python" in g["skills"]
+                       for g in r["groups"]) for r in rows)
+assert next(x["required_count"] for x in report["skills"] if x["skill_name"] == "Python") == python_count
+assert fetch("/api/skills?company=Discord")["sample"]["extracted_postings"] == 2
+profile = re.search('name="reported" value="([^"]+)"', home)[1]
+trials = re.findall('name="trial" value="([^"]+)"', home)
+page = fetch("/compare", dict(reported=profile, trial=trials))
+assert "2 of 16" in page and "Employer posting" in page
+result = fetch("/api/compare", dict(snapshot_id=1, reported_profile=profile, trial_skills=trials))
+assert len(result["changed_representative_ids"]) == 2 and not result["synthetic"]
+changed = set()
+for posting_id in result["changed_representative_ids"]:
+    detail = fetch(f"/api/snapshots/1/postings/{posting_id}")
+    changed.add(detail["company"])
+    source = next(r for r in rows if r["url"] == detail["url"])
+    assert detail["fact_source"]["original_greenhouse_hash"] == source["source_hash"]
+assert changed == {"Discord", "Figma"}
+assert fetch("/api/compare", dict(sample=True))["synthetic"] is True
+assert fetch("/api/search", dict(q="SQL"))["results"]
+assert fetch("/api/learning", dict(skills="SQL, sampledummyzz", years=2))["sample"]["extracted_postings"] == 16
+answer = fetch("/api/ask", dict(q="How many postings require Python?"))
+print("Python count", python_count, answer["answer"][:180])
+assert f"{python_count} of 16" in answer["answer"] and "including alternatives" in answer["answer"]
+assert not answer["synthetic"]
+print("Checks passed", requests)

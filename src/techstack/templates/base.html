@@ -145,7 +145,7 @@
     <div class="wrap">
       <div class="brand">
         <a href="/">Skill Lab</a>
-        <span class="sub">Data engineering &amp; AI engineering · Synthetic demo</span>
+        <span class="sub">Data engineering &amp; AI engineering · {{ "US job sample" if release and not synthetic and active_nav not in ["replay","replay_blind"] else "Synthetic demo" }}</span>
       </div>
       <nav aria-label="Main">
         <a href="/" class="{{ 'active' if active_nav == 'overview' else '' }}">Overview</a>
@@ -168,6 +168,20 @@
       {{ synthetic_notice }}
       {% if provenance_code %}<span class="small muted">Provenance: <code>{{ provenance_code }}</code>.</span>{% endif %}
     </div>
+    {% endif %}
+    {% if release and not synthetic and active_nav not in ["replay","replay_blind"] %}
+    <aside class="notice small">
+      <strong>{{ release.count }} selected US postings · {{ release.employers }} employers · Observed {{ release.date }} UTC</strong>
+      <br>One snapshot of public Greenhouse listings. Openings may have closed.
+      <details><summary>How to read these results</summary>
+        <p>We selected eight data engineering and eight AI engineering postings across experience levels.
+        An AI assistant labeled selected technical qualifications. The summaries omit parts of each job description.
+        Counts include skills listed as alternatives. Compare accepts any one option in each group.
+        Coverage measures these skills only. Check the employer’s listing for experience, eligibility and other requirements.</p>
+        <p>This small, balanced sample cannot establish market-wide demand or changes over time.
+        The replay exercise uses separate fictional examples.</p>
+      </details>
+    </aside>
     {% endif %}
     {% block content %}{% endblock %}
   </main>

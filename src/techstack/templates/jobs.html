@@ -4,9 +4,10 @@
 {% block content %}
 <h1>Search postings</h1>
 <p class="muted">
-  Keyword search works before embeddings are indexed; hybrid and semantic modes use passage
+  {% if release %}Search skill summaries, titles and companies. The links open the employer’s original listing.
+  {% else %}Keyword search works before embeddings are indexed; hybrid and semantic modes use passage
   embeddings when they exist. Skill names are expanded to their aliases (for example RAG ↔
-  retrieval augmented generation).
+  retrieval augmented generation).{% endif %}
 </p>
 
 <form class="panel filters" method="post" action="/jobs">
@@ -80,7 +81,7 @@
   {% if recent %}
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Posting</th><th>Company</th><th>Location</th><th>First observed</th></tr></thead>
+      <thead><tr><th>Posting</th><th>Company</th><th>Location</th>{% if release %}<th>Years listed</th><th>First published</th>{% endif %}<th>First observed</th></tr></thead>
       <tbody>
         {% for row in recent %}
         <tr>
@@ -88,6 +89,11 @@
             {% if not row.is_active %}<span class="badge warn">no longer listed</span>{% endif %}</td>
           <td>{{ row.company }}</td>
           <td>{{ row.location or '—' }}</td>
+          {% if release %}
+          {% set source = release.by_url[row.url] %}
+          <td>{{ (source.years|string ~ "+") if source.years else "—" }}</td>
+          <td>{{ source.publication[:10] if source.publication else "—" }}</td>
+          {% endif %}
           <td>{{ row.first_observed_at | date10 }}</td>
         </tr>
         {% endfor %}

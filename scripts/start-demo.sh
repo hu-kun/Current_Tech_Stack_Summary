@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# One disposable, synthetic-only database per boot. No TCP listener for PostgreSQL.
+# One disposable, published facts database per boot. No TCP listener for PostgreSQL.
 set -euo pipefail
 umask 077
-export TECHSTACK_CONFIG=config/demo.yaml TECHSTACK_PUBLIC_DEMO=true
+export TECHSTACK_CONFIG=config/us_boards.yaml TECHSTACK_PUBLIC_DEMO=false TECHSTACK_PUBLIC_FACTS=1
 export DEEPSEEK_API_KEY="" TECHSTACK_EMBEDDING_BACKEND=hashing
 export PYTHON_DOTENV_DISABLED=1
 private_dir="$(mktemp -d /tmp/skill-lab.XXXXXXXX)"
@@ -32,7 +32,8 @@ statement_timeout = '5s'
 EOF
 pg_ctl -D "$PGDATA" -l "$private_dir/pg.log" -w start
 alembic upgrade head
-techstack demo-seed --json >/dev/null
+python -m techstack.public_positions
+export PGOPTIONS="-c default_transaction_read_only=on"
 uvicorn techstack.web:app --host 0.0.0.0 --port "${PORT:-10000}" --no-access-log --limit-concurrency 16 &
 child=$!
 wait "$child"
