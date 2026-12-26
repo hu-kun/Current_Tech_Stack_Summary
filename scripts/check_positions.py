@@ -76,4 +76,20 @@ answer = fetch("/api/ask", dict(q="How many postings require Python?"))
 print("Python count", python_count, answer["answer"][:180])
 assert f"{python_count} of 16" in answer["answer"] and "including alternatives" in answer["answer"]
 assert not answer["synthetic"]
+import csv
+import io
+from html import unescape
+
+snapshot = sorted(Path("config/recent").glob("????-??-??.json"))[-1]
+expected = json.loads(snapshot.read_text())
+assert 'href="/recent"' in home
+assert fetch("/api/recent") == expected
+recent = unescape(fetch("/recent"))
+assert recent.count('<article class="job-entry"') == 500 and "16 selected US postings" not in recent
+csv_rows = list(csv.reader(io.StringIO(fetch("/recent.csv"))))
+assert len(csv_rows) == 501
+for source, exported in zip(expected["jobs"], csv_rows[1:], strict=True):
+    assert f'href="{source["url"]}"' in recent
+    assert [source["posted"], source["company"], source["title"]] == exported[:3]
+    assert source["url"] == exported[8]
 print("Checks passed", requests)

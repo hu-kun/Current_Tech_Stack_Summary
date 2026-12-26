@@ -617,6 +617,7 @@ def create_app(
             "filter_form": filter_form,
             "notes": PORTAL_NOTES,
             "release": release,
+            "recent_enabled": facts_mode,
             "synthetic": False,
             "provenance_code": None,
             "fixture_id": None,
@@ -625,6 +626,11 @@ def create_app(
         }
         context.update(extra)
         return context
+
+    if facts_mode:
+        from . import recent
+
+        recent.register(app, templates, lambda request, **kw: page_context(request, ReportFilters(), {}, **kw))
 
     def session_scope():
         return request_session_scope(app)
