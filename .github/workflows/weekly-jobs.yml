@@ -1,0 +1,87 @@
+name: Weekly tech jobs
+on:
+  schedule:
+    - cron: "0 22 * * 6"  # Sunday 06:00 Asia/Shanghai
+  push:
+    branches: [main]
+    paths: [".github/workflows/weekly-jobs.yml", "weekly/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: weekly-tech-jobs
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install httpx==0.28.1
+      - run: python -m unittest discover -s weekly -p 'test*.py'
+      - name: Check API secret presence without contacting DeepSeek
+        env:
+          PRESENT: ${{ secrets.DEEPSEEK_API_KEY != '' }}
+        run: test "$PRESENT" = true
+  refresh:
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install httpx==0.28.1
+      - name: Reserve the Sunday budget once, before any inference
+        id: reserve
+        shell: bash
+        run: |
+          set -euo pipefail
+          day=$(PYTHONPATH=weekly python -c 'from run import *; print((slot(now())+timedelta(hours=8)).date())')
+          git config user.name "Skill Lab weekly"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [[ -n "$(git ls-remote --heads origin weekly-data)" ]]; then
+            git fetch origin refs/heads/weekly-data:refs/remotes/origin/weekly-data
+            git worktree add --detach "$RUNNER_TEMP/published" origin/weekly-data
+          else
+            git worktree add --orphan -b weekly-data "$RUNNER_TEMP/published"
+          fi
+          cd "$RUNNER_TEMP/published"
+          if [[ -e "slots/$day" ]]; then
+            echo "Slot already reserved. No repeat billing."
+            exit 0
+          fi
+          mkdir -p slots archive
+          printf '%s\n' "$GITHUB_RUN_ID" > "slots/$day"
+          git add -- "slots/$day"
+          git commit -m "Reserve weekly budget for $day"
+          git push origin HEAD:refs/heads/weekly-data
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+      - name: Collect and classify in the off-peak window
+        if: steps.reserve.outputs.day != ''
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          DAY: ${{ steps.reserve.outputs.day }}
+        run: python weekly/run.py "$RUNNER_TEMP/published/archive/$DAY.json"
+      - name: Publish only public metadata and validated skill codes
+        if: steps.reserve.outputs.day != ''
+        env:
+          DAY: ${{ steps.reserve.outputs.day }}
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/published"
+          cp "archive/$DAY.json" latest.json
+          git add -- "archive/$DAY.json" latest.json
+          git diff --cached --check
+          git commit -m "Publish tech jobs for $DAY"
+          git push origin HEAD:refs/heads/weekly-data
