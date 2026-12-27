@@ -669,6 +669,9 @@ def create_app(
         company: str | None = None,
         include_inactive: bool = False,
     ):
+        if (facts_mode and request.query_params.get("mode") != "study"
+                and not any(k in request.query_params for k in ("location", "role_regex", "company", "include_inactive"))):
+            return weekly_view(request, "trends")
         filters, filter_form = _filters_from_params(
             config, location, role_regex, company, include_inactive
         )

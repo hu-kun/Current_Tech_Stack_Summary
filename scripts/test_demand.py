@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 from types import SimpleNamespace
 from fastapi import HTTPException
 from techstack import weekly
-from techstack.demand import analyze, job_type, report, stamp
+from techstack.demand import analyze, combined, job_type, report, stamp
 
 END=datetime(2026,12,26,22,tzinfo=timezone.utc)
 WEEK=timedelta(weeks=1)
@@ -93,3 +93,33 @@ class Demand(TestCase):
             self.assertEqual(weekly.sync("test"),"ready")
             self.assertEqual([c.args[0].split("/")[-1] for c in get.call_args_list],
                              ["latest.json","2027-01-10.json","2026-12-27.json"])
+
+    def test_combined_uses_id_or_url_before_filtering(self):
+        weekly_job=dict(job(), source="greenhouse", id="10", url="https://example.test/a")
+        originals=[dict(job(END-WEEK), model="MiniLM", id=i, url="https://example.test/"+url)
+                   for i,url in [(10,"moved"), (11,"a"), (12,"b")]]
+        baseline=dict(start=END-2*WEEK, end=END, jobs=originals)
+        result=combined([(END,snapshot(weekly_job))], baseline)
+        self.assertEqual(result["overlap"],2)
+        self.assertEqual(result["sources"],{"MiniLM":1,"DeepSeek":1})
+        self.assertEqual(result["current"]["total"],2)
+        self.assertEqual([r["total"] for r in result["weeks"]],[1,1])
+        self.assertEqual(sum(r["total"] for r in result["daily"]),2)
+        self.assertEqual(by_skill(result)["count"],2)
+        self.assertIsNone(by_skill(result)["delta"])
+
+    def test_combined_honors_gaps_and_countries(self):
+        singapore=dict(job(country="SG"),source="ash",id="10",url="https://example.test/a")
+        old=dict(job(END-WEEK*2),model="MiniLM",id=10,url="https://example.test/b")
+        baseline=dict(start=END-3*WEEK,end=END-2*WEEK,jobs=[old])
+        result=combined([(END,snapshot(singapore))],baseline,country="SG")
+        self.assertEqual([r["total"] for r in result["weeks"]],[None,None,1])
+        self.assertEqual(result["overlap"],0)
+        self.assertEqual(result["current"]["total"],1)
+
+    def test_combined_honors_rolling_window(self):
+        old=dict(job(END-12*WEEK),model="MiniLM",id=10)
+        baseline=dict(start=END-14*WEEK,end=END-12*WEEK,jobs=[old])
+        result=combined([(END,snapshot())],baseline)
+        self.assertEqual(len(result["weeks"]),12)
+        self.assertEqual(result["jobs"],[])

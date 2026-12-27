@@ -1,0 +1,47 @@
+{% from "_icons.html" import icon %}
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Skill Lab home">
+      <svg width="32" height="28" viewBox="0 0 32 28" aria-hidden="true" fill="#fa5322"><path d="M0 26 4 14h7L7 26zm10 0 6-18h7l-6 18zm10 0 8-24h7l-8 24z" transform="translate(0 0) scale(.91 1)"/></svg>
+      Skill Lab
+    </a>
+    <nav aria-label="Main">
+      {% set primary=[("trends","Trends"),("compare","Compare"),("openings","Jobs")] if recent_enabled else [("","Overview"),("trends","Trends"),("compare","Compare"),("jobs","Jobs")] %}
+      {% for path,label in primary %}
+      <a href="/{{ path }}{{ suffix|default('') if path in ['compare','trends','openings'] else '' }}" {% if (path or 'overview')==active_nav and (not recent_enabled or market or path=='weekly') %}aria-current="page"{% endif %}>
+        {{ icon("jobs" if path=="openings" else (path or "layers")) }}{{ label }}
+      </a>
+      {% endfor %}
+      <details id="library">
+        <summary>{{ icon("book") }}<span>{{ "Research" if recent_enabled else "More" }}</span>{{ icon("down",14) }}</summary>
+        <div class="menu">
+          {% if recent_enabled %}
+          <small>Data &amp; methods</small>
+          <a href="/weekly">Weekly collection</a>
+          <a href="/analysis">Model evaluation</a>
+          <small>16-job study</small>
+          <a href="/?mode=study">Study overview</a>
+          <a href="/jobs">Employer postings</a>
+          <a href="/trends?mode=study">Skill breakdown</a>
+          <a href="/compare?mode=study">Skill simulator</a>
+          {% endif %}
+          <a href="/compare/changes{{ '?mode=study' if recent_enabled else '' }}">Weekly changes</a>
+          <a href="/learning">Learning priorities</a>
+          <a href="/ask">Ask a question</a>
+          <a href="/sample">Sample report</a>
+          <small>Evaluation</small>
+          <a href="/replay">Extraction replay</a>
+        </div>
+      </details>
+    </nav>
+    {% if recent_enabled %}<a class="source" href="https://github.com/hu-kun/Current_Tech_Stack_Summary/tree/demo/render" target="_blank" rel="noopener noreferrer">GitHub {{ icon("open",15) }}</a>{% endif %}
+  </div>
+</header>
+<script>
+(() => {
+ const menu=document.getElementById("library");
+ document.addEventListener("click",e=>{if(!menu.contains(e.target))menu.open=false});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.open){menu.open=false;menu.querySelector("summary").focus()}});
+ menu.addEventListener("focusout",e=>{if(e.relatedTarget&&!menu.contains(e.relatedTarget))menu.open=false});
+})();
+</script>

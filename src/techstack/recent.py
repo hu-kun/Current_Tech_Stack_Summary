@@ -50,7 +50,8 @@ def register(app, templates, context):
     analysis_file = sorted(Path("config/analysis").glob("????-??-??.json"))[-1]
     day_ai = analysis_file.stem
     analysis = json.loads(analysis_file.read_text())
-    jobs = load_catalog(catalogs[day_ai])["jobs"]
+    baseline = load_catalog(catalogs[day_ai])
+    jobs = baseline["jobs"]
     mapped = {r["id"]:r["claims"] for r in analysis["jobs"]}
     if (analysis["catalog"] != sha256(catalogs[day_ai].read_bytes()).hexdigest()
             or len(analysis["jobs"]) != 500 or set(mapped) != {j["id"] for j in jobs}
@@ -58,6 +59,18 @@ def register(app, templates, context):
                    or any(c["skill"] not in analysis["tools"] or not 0 <= c["start"] < c["end"]
                           for c in claims) for claims in mapped.values())):
         raise ValueError("Model output and catalog do not match")
+
+    # Reuse the same verified job-to-claim join for the primary dashboard.
+    app.state.baseline = {
+        "start": datetime.fromisoformat(baseline["start"]),
+        "end": datetime.fromisoformat(baseline["end"]),
+        "jobs": [
+            dict(id=j["id"], company=j["company"], title=j["title"], location=j["location"],
+                 url=j["url"], country="US", date=j["posted"], model="MiniLM",
+                 claims=mapped[j["id"]], status="classified" if mapped[j["id"]] else "no_hits")
+            for j in jobs
+        ],
+    }
 
     @app.get("/api/analysis")
     def api_analysis():
@@ -99,7 +112,7 @@ def register(app, templates, context):
                 "We prioritize data engineering, AI and analytics, then earlier career titles within each group.",
                 "We count unique posting IDs, links, internal jobs and normalized titles per employer. "
                 "Some postings offer locations outside the US as well. Employers may close or revise listings.",
-                "Compare and the skills reports use a separate set of 16 jobs with labeled qualification groups.",
+                "The main dashboard combines this catalog with weekly releases and counts overlapping IDs or URLs once.",
             ]))
 
     @app.get("/api/recent")

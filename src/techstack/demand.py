@@ -58,13 +58,16 @@ def change(current, previous, skill):
     return round(a-b, 1)
 
 
-def analyze(snapshots, country="", role="", metric="required"):
+def analyze(snapshots, country="", role="", metric="required", *, aggregate=False):
     """snapshots is a consecutive series of (cutoff, payload or None) pairs."""
     weeks, daily, selected = [], [], []
+    pooled = []
     for cutoff, data in snapshots:
         selected, excluded = [], 0
         if data is None:
             weeks.append(period(cutoff, None))
+            if aggregate:
+                daily.extend(period(cutoff, None, i) for i in range(7))
             continue
         bins = [[] for _ in range(7)]
         for job in data["jobs"]:
@@ -78,7 +81,7 @@ def analyze(snapshots, country="", role="", metric="required"):
                 continue
             tags = {c["skill"]:c["kind"] for c in job["claims"] if c["kind"] in {"required","preferred"}}
             record = {k:job[k] for k in ("title","company","country","url","location","date")}
-            record.update(job_type=key, skills=sorted(k for k,v in tags.items() if metric=="either" or v==metric),
+            record.update(job_type=key, model=job.get("model", "DeepSeek"), skills=sorted(k for k,v in tags.items() if metric=="either" or v==metric),
                           required=sorted(k for k,v in tags.items() if v=="required"))
             selected.append(record)
             age = (cutoff-datetime.fromisoformat(job["date"])).days
@@ -86,16 +89,76 @@ def analyze(snapshots, country="", role="", metric="required"):
         point = period(cutoff, selected)
         point.update(excluded=excluded, failed_boards=data["failed_boards"])
         weeks.append(point)
-        daily = [period(cutoff, bucket, i) for i,bucket in enumerate(bins)]
+        if aggregate:
+            pooled.extend(selected)
+        else:
+            daily = []
+        daily.extend(period(cutoff, bucket, i) for i,bucket in enumerate(bins))
     current = weeks[-1]
     previous = weeks[-2] if len(weeks)>1 else None
+    if aggregate:
+        selected = sorted(pooled, key=lambda j:j["date"], reverse=True)
+        current = period(snapshots[-1][0], selected)
+        current.update(excluded=sum(w.get("excluded",0) for w in weeks),
+                       failed_boards=sum(w.get("failed_boards",0) for w in weeks))
+        previous = None
     ranked = [dict(skill=name, count=current["counts"].get(name,0), share=share(current,name),
                    delta=change(current,previous,name)) for name in TOOLS]
     ranked.sort(key=lambda r:(-r["count"],r["skill"].lower()))
-    return dict(weeks=weeks, daily=daily, ranking=ranked, jobs=selected)
+    return dict(weeks=weeks, daily=daily, ranking=ranked, jobs=selected, current=current, combined=aggregate)
 
 
-def report(app, params):
+def combined(snapshots, baseline, country="", role="", metric="required"):
+    """Use provider IDs and employer URLs. Prefer the newest complete weekly label."""
+    end = snapshots[-1][0]
+    week = timedelta(days=7)
+    # Posting windows exclude the opening instant and include the closing instant.
+    oldest = baseline["start"] + timedelta(microseconds=1)
+    first_bucket = end - ((end - oldest) // week) * week
+    start = max(end - 11 * week, min(snapshots[0][0], first_bucket))
+    dates = [start + i * week for i in range((end - start) // week + 1)]
+    buckets = {day: [] for day in dates}
+    seen_keys, seen_urls = set(), set()
+    overlap = 0
+    for day, payload in reversed(snapshots):
+        if payload is None:
+            continue
+        for job in payload["jobs"]:
+            if job["status"] in {"partial", "failed"}:
+                buckets[day].append(job)
+                continue
+            key = (job["source"], str(job["id"]))
+            if key in seen_keys or job["url"] in seen_urls:
+                continue
+            seen_keys.add(key)
+            seen_urls.add(job["url"])
+            buckets[day].append(job)
+    for job in baseline["jobs"]:
+        posted = datetime.fromisoformat(job["date"])
+        if not start-week < posted <= end:
+            continue
+        if ("greenhouse", str(job["id"])) in seen_keys or job["url"] in seen_urls:
+            overlap += 1
+            continue
+        buckets[end - ((end - posted) // week) * week].append(job)
+    released = dict(snapshots)
+    merged = []
+    for day in dates:
+        payload = released.get(day)
+        covered = day > baseline["start"] and day - week < baseline["end"] and country in ("", "US")
+        if payload is None and not covered:
+            merged.append((day, None))
+        else:
+            merged.append((day, dict(jobs=buckets[day], failed_boards=payload["failed_boards"] if payload else 0)))
+    result = analyze(merged, country, role, metric, aggregate=True)
+    result["partial"] = start - week < baseline["start"] and start < snapshots[0][0]
+    result["overlap"] = overlap
+    result["sources"] = dict(Counter(j["model"] for j in result["jobs"]))
+    result["first_weekly"] = stamp(next(d for d,p in snapshots if p is not None))
+    return result
+
+
+def report(app, params, *, dashboard=False):
     def choice(name, allowed, default=""):
         value = params.get(name, default)
         if value not in allowed:
@@ -109,7 +172,10 @@ def report(app, params):
         if not cutoffs:
             return None
         by_date = {stamp(d):d for d in cutoffs}
-        day = choice("week", ["", *by_date]) or stamp(cutoffs[0])
+        pooled = dashboard and not params.get("week")
+        day = choice("week", ["", "latest", *by_date])
+        if day in ("", "latest"):
+            day = stamp(cutoffs[0])
         end = by_date[day]
         start = max(cutoffs[-1], end - timedelta(weeks=11))
         records = session.execute(text("SELECT cutoff,payload FROM weekly_catalog "
@@ -117,8 +183,12 @@ def report(app, params):
                                   {"start":start, "end":end})
         values = {r.cutoff:r.payload for r in records}
     dates = [start+timedelta(weeks=i) for i in range((end-start).days//7+1)]
-    result = analyze([(d,values.get(d)) for d in dates], country, role, metric)
-    state = dict(country=country, job_type=role, metric=metric, week=day)
+    snapshots = [(d,values.get(d)) for d in dates]
+    if pooled:
+        result = combined(snapshots, app.state.baseline, country, role, metric)
+    else:
+        result = analyze(snapshots, country, role, metric)
+    state = dict(country=country, job_type=role, metric=metric, week=("" if pooled else day))
     result.update(filters=state, available=list(by_date))
     return result
 
@@ -128,13 +198,23 @@ def register(app, templates, context):
     def api(request: Request):
         return dict(status=app.state.weekly_status, report=report(app,request.query_params))
 
+    @app.get("/api/demand")
+    def dashboard_api(request: Request):
+        return dict(status=app.state.weekly_status, report=report(app, request.query_params, dashboard=True))
+
+    @app.get("/openings")
+    def listings(request: Request):
+        return page(request, "openings")
+
     def page(request, tab):
-        data = report(app, request.query_params)
+        data = report(app, request.query_params, dashboard=True)
         args = {}
         if data:
             state = dict(data["filters"])
             if not request.query_params.get("week"):
                 state.pop("week")
+            if request.query_params.get("week") == "latest":
+                state["week"] = "latest"
             for name, allowed in [("skill",TOOLS),("against",TOOLS),("view",("daily","weekly"))]:
                 val = request.query_params.get(name)
                 if val in allowed:
@@ -146,8 +226,9 @@ def register(app, templates, context):
             countries=COUNTRIES, types=TYPES, metrics=METRICS, status=app.state.weekly_status,
             notes=[
                 "Job types are inferred from titles. Each posting has one type. Each tool counts at most once per posting.",
-                "Demand is the share of filtered postings with a matching DeepSeek label. Jobs with no tracked terms stay in the denominator. Failed and partial classifications are excluded.",
-                "A listed requirement can be one of several alternatives. These samples reflect fixed country quotas and selected employer boards. Small samples can change sharply.",
+                "Demand is the share of filtered postings with a matching model label. Jobs with no tracked terms stay in the denominator. Failed and partial classifications are excluded.",
+                "A listed requirement can be one of several alternatives. The combined view covers up to 12 weeks and deduplicates provider IDs or exact URLs. Complete weekly DeepSeek predictions take priority over the US MiniLM study. Title variants with distinct IDs may remain.",
+                "The first US week can be partial. Weekly releases use fixed country quotas. Changes in employer mix, region, model or sample size affect the figures.",
                 "Weeks end Sunday at 06:00 Beijing time. Daily bins end at that hour the next morning. Publication dates may reflect reposting.",
             ], **args))
     return page

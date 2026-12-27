@@ -6,13 +6,13 @@
   <title>{% block title %}Tech Stack Summary{% endblock %}</title>
   <style>
     :root {
-      --bg: #f6f6f3;
+      --bg: #f8f9fa;
       --surface: #ffffff;
-      --ink: #1b1b18;
-      --muted: #5c5c55;
-      --line: #e1e0da;
-      --accent: #1f6f5c;
-      --accent-soft: #e4f1ec;
+      --ink: #191b20;
+      --muted: #656a73;
+      --line: #e1e3e7;
+      --accent: #a93a14;
+      --accent-soft: #fff1e9;
       --warn: #7a5200;
       --warn-bg: #fdf3dc;
       --error: #8a1f1f;
@@ -23,29 +23,41 @@
       margin: 0;
       background: var(--bg);
       color: var(--ink);
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
       line-height: 1.5;
     }
     a { color: var(--accent); }
-    header.site {
-      background: var(--surface);
-      border-bottom: 1px solid var(--line);
+    :root {--orange:#f4521e;--pad:clamp(18px,4vw,64px)}
+    html {scroll-padding-top:20px}
+    header.site {background:white;border-bottom:1px solid var(--line)}
+    .wrap, main {max-width:calc(1200px + 2 * var(--pad));margin:auto;padding-inline:var(--pad)}
+    main {padding-block:34px 48px}
+    header.site .wrap, .site nav, .site a, .site summary {display:flex;align-items:center}
+    header.site .wrap {height:68px;gap:clamp(25px,5vw,84px)}
+    .site a,.site summary {text-decoration:none;color:var(--muted);gap:8px;white-space:nowrap;font-size:14px;font-weight:500}
+    .site .brand {font-size:23px;font-weight:730;color:var(--ink);letter-spacing:-1.1px;gap:9px}
+    .site nav {height:100%;gap:clamp(18px,2.4vw,36px)}
+    .site nav>a {height:100%;position:relative}
+    .site a:hover,.site summary:hover,.site [aria-current] {color:var(--ink)}
+    .site [aria-current] {font-weight:600}
+    .site [aria-current] svg {color:var(--orange)}
+    .site [aria-current]:after {content:"";position:absolute;inset:auto 0 -1px;height:2px;background:var(--orange)}
+    .site .source {margin-left:auto;gap:4px}
+    .site summary::-webkit-details-marker {display:none}
+    #library {position:relative}
+    .menu {position:absolute;right:0;top:calc(100% + 14px);z-index:10;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #20232714;padding:8px;width:218px;max-height:75vh;overflow:auto}
+    .menu small {display:block;font-size:12px;padding:10px;color:var(--muted)}
+    .menu a {border-radius:5px;padding:6px 10px;color:var(--ink)}
+    .menu a:hover {background:var(--bg)}
+    @media(max-width:900px){.site .source{display:none}header.site .wrap{justify-content:space-between}.site nav>a svg,.site summary svg:first-child{display:none}}
+    @media(max-width:680px){
+      header.site .wrap{height:90px;display:block;position:relative}
+      .site .brand{height:48px;font-size:20px;width:max-content}.site .brand svg{width:27px}
+      .site nav{height:42px;gap:24px;overflow-x:auto;scrollbar-width:none}
+      .site nav>a{font-size:14px}
+      #library{position:absolute;right:var(--pad);top:15px}
+      main{padding-block:22px 36px}
     }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-    .brand { display: flex; align-items: baseline; gap: 12px; padding: 16px 0 6px; flex-wrap: wrap; }
-    .brand a { font-size: 1.2rem; font-weight: 700; text-decoration: none; color: var(--ink); }
-    .brand .sub { color: var(--muted); font-size: 0.85rem; }
-    nav { display: flex; gap: 4px; flex-wrap: wrap; padding-bottom: 10px; }
-    nav a {
-      text-decoration: none;
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.92rem;
-    }
-    nav a:hover { background: var(--accent-soft); color: var(--accent); }
-    nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-    main { padding: 26px 20px 40px; max-width: 1080px; margin: 0 auto; }
     h1 { font-size: 1.55rem; margin: 0 0 10px; line-height: 1.25; }
     h2 { font-size: 1.1rem; margin: 28px 0 10px; }
     h3 { font-size: 1rem; margin: 0 0 6px; }
@@ -83,14 +95,14 @@
     textarea { min-width: min(460px, 100%); min-height: 70px; }
     button {
       font: inherit;
-      background: var(--accent);
+      background: var(--ink);
       color: #fff;
       border: 0;
       border-radius: 6px;
       padding: 8px 16px;
       cursor: pointer;
     }
-    button:hover { background: #185848; }
+    button:hover { background: #393d43; }
     .link-button {
       background: none;
       border: 0;
@@ -124,9 +136,9 @@
     .suggestion { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 10px 0; background: var(--surface); }
     .suggestion .rank { color: var(--muted); font-size: 0.82rem; }
     .score { font-variant-numeric: tabular-nums; font-weight: 600; }
-    footer.site { border-top: 1px solid var(--line); background: var(--surface); padding: 18px 20px 26px; color: var(--muted); font-size: 0.82rem; }
+    footer.site { border-top: 1px solid var(--line); background: var(--surface); padding: 22px 0 32px; color: var(--muted); font-size: 0.82rem; }
     footer.site ul { margin: 6px 0 0 18px; padding: 0; }
-    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
+    select:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
       outline: 3px solid var(--accent);
       outline-offset: 2px;
     }
@@ -135,34 +147,12 @@
     .filters > *, label, input[type=text], select, textarea { max-width: 100%; min-width: 0; }
     @media (max-width: 600px) {
       .filters > label { width: 100%; }
-      nav a { padding: 5px 7px; font-size: 0.85rem; }
     }
   </style>
   {% block head %}{% endblock %}
 </head>
 <body>
-  <header class="site">
-    <div class="wrap">
-      <div class="brand">
-        <a href="/">Skill Lab</a>
-        <span class="sub">{% if market or active_nav in ["weekly", "analysis", "recent"] %}Engineering jobs{% else %}Data engineering &amp; AI engineering · {{ "US job sample" if release and not synthetic and active_nav not in ["replay","replay_blind"] else "Synthetic demo" }}{% endif %}</span>
-      </div>
-      <nav aria-label="Main">
-        <a href="/" class="{{ 'active' if active_nav == 'overview' else '' }}">Overview</a>
-        {% if recent_enabled %}<a href="/recent" class="{{ 'active' if active_nav == 'recent' else '' }}">500 tech jobs</a>
-        <a href="/analysis" class="{{ 'active' if active_nav == 'analysis' else '' }}">AI extraction</a>
-        <a href="/weekly" class="{{ 'active' if active_nav == 'weekly' else '' }}">Weekly jobs</a>{% endif %}
-        <a href="/trends{{ suffix|default('') }}" class="{{ 'active' if active_nav == 'trends' else '' }}">Trends</a>
-        <a href="/jobs" class="{{ 'active' if active_nav == 'jobs' else '' }}">{{ "Skill sample" if recent_enabled else "Job search" }}</a>
-        <a href="/learning" class="{{ 'active' if active_nav == 'learning' else '' }}">Learning priorities</a>
-        <a href="/compare{{ suffix|default('') }}" class="{{ 'active' if active_nav == 'compare' else '' }}">Compare</a>
-        {% if not recent_enabled %}<a href="/compare/changes" class="{{ 'active' if active_nav == 'compare_changes' else '' }}">Weekly changes</a>{% endif %}
-        <a href="/replay" class="{{ 'active' if active_nav == 'replay' else '' }}">Replay</a>
-        <a href="/ask" class="{{ 'active' if active_nav == 'ask' else '' }}">Ask</a>
-        <a href="/sample" class="{{ 'active' if active_nav == 'sample' else '' }}">Sample report</a>
-      </nav>
-    </div>
-  </header>
+  {% include "_header.html" %}
   <main>
     {% if synthetic and show_global_synthetic_banner|default(true) %}
     <div class="warn" id="synthetic-banner" role="status">
@@ -190,10 +180,10 @@
   </main>
   <footer class="site">
     <div class="wrap">
-      <strong>About these results</strong>
+      <details><summary><strong>About these results</strong></summary>
       <ul>
         {% for note in notes %}<li>{{ note }}</li>{% endfor %}
-      </ul>
+      </ul></details>
     </div>
   </footer>
 </body>

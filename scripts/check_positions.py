@@ -33,7 +33,9 @@ def fetch(path, data=None):
 
 
 assert json.loads(fetch("/healthz"))["status"] == "ok"
-home = fetch("/")
+landing = fetch("/")
+assert "Skill demand over time" in landing and 'href="/?mode=study"' in landing
+home = fetch("/?mode=study")
 assert "16 selected US postings" in home and "five fictional jobs" not in home
 assert "16 / 16" in home
 jobs = fetch("/jobs")
@@ -82,7 +84,7 @@ from html import unescape
 
 snapshot = sorted(Path("config/recent").glob("????-??-??.json"))[-1]
 expected = json.loads(snapshot.read_text())
-assert 'href="/recent"' in home
+assert 'href="/openings' in landing and "Job explorer" in fetch("/openings")
 assert fetch("/api/recent") == expected
 recent = unescape(fetch("/recent"))
 assert recent.count('<article class="job-entry"') == 500 and "16 selected US postings" not in recent
@@ -110,4 +112,14 @@ for entry in weekly["ranking"]:
     assert entry["count"]==sum(any(c["skill"]==entry["skill"] and c["kind"]=="required" for c in j["claims"]) for j in usable)
 filtered=fetch("/api/weekly/demand?country=US&job_type=data-engineering&metric=either")["report"]
 assert all(x["country"]=="US" and x["job_type"]=="data-engineering" for x in filtered["jobs"])
+assert fetch("/api/demand?week=latest")["report"]["jobs"]==weekly["jobs"]
+pool=fetch("/api/demand")["report"]
+assert pool["combined"] and len(pool["jobs"])==pool["current"]["total"]
+assert len({j["url"] for j in pool["jobs"]})==len(pool["jobs"])
+assert sum(w["total"] or 0 for w in pool["weeks"])==len(pool["jobs"])
+assert sum(d["total"] or 0 for d in pool["daily"])==len(pool["jobs"])
+if pool["available"]==["2026-12-27"]:
+    assert pool["sources"]=={"DeepSeek":299,"MiniLM":432} and pool["overlap"]==68
+    assert pool["current"]["counts"]["Python"]==286
+    assert pool["current"]["counts"]["SQL"]==129
 print("Checks passed", requests)

@@ -3,7 +3,7 @@
 {% block title %}Skill Lab · Compare engineering skills{% endblock %}
 {% block content %}
 {% if recent_enabled %}<p><a href="/analysis">See AI results for 500 US jobs</a> · <a href="/weekly">Track weekly openings in six countries</a> · <a href="/trends">Weekly skill trends</a></p>{% endif %}
-<section class="panel" style="padding:clamp(18px,4vw,40px);background:#e4f1ec">
+<section class="panel" style="padding:clamp(18px,4vw,40px);background:var(--surface)">
   <h1 style="font-size:clamp(1.65rem,4vw,2.5rem);letter-spacing:-.035em">Which skills would open up more roles?</h1>
   {% if release %}
   <p style="max-width:66ch">Try adding CI/CD and retrieval-augmented generation (RAG) to an example engineering profile. See which skill gaps close at Discord and Figma.</p>
@@ -30,13 +30,14 @@
 {% endif %}
 <h2>Explore the sample data</h2>
 <form class="panel filters" method="get" action="/">
+  {% if recent_enabled %}<input type="hidden" name="mode" value="study">{% endif %}
   {{ filter_fields(filter_form) }}
   <button type="submit">Apply filters</button>
 </form>
 
 {% if report.sample.deduplicated_postings_total == 0 %}
 <div class="warn">
-  No postings match the current filters. <a href="/">Clear filters</a>
+  No postings match the current filters. <a href="/{% if recent_enabled %}?mode=study{% endif %}">Clear filters</a>
   or view the <a href="/sample">sample report</a>.
 </div>
 {% endif %}
@@ -114,7 +115,7 @@
   </tbody>
 </table>
 </div>
-<p class="small muted">See <a href="/trends">Trends</a> for per-period skill shares and role/location breakdowns.</p>
+<p class="small muted">See <a href="/trends{% if recent_enabled %}?mode=study{% endif %}">Trends</a> for per-period skill shares and role/location breakdowns.</p>
 {% else %}
 <p class="muted">No trend periods yet.</p>
 {% endif %}

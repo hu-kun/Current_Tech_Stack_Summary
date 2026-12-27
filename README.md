@@ -1,6 +1,6 @@
 # Skill Lab · Engineering jobs across six countries
 
-[Open the app](https://skill-lab-demo.onrender.com/) · [Browse 500 US tech jobs](https://skill-lab-demo.onrender.com/recent) · [View 16 comparison jobs](https://skill-lab-demo.onrender.com/jobs) · [Compare skills](https://skill-lab-demo.onrender.com/compare)
+[Open the app](https://skill-lab-demo.onrender.com/) · [Browse job postings](https://skill-lab-demo.onrender.com/openings) · [View 16 comparison jobs](https://skill-lab-demo.onrender.com/jobs) · [Compare skills](https://skill-lab-demo.onrender.com/compare)
 
 [Model evaluation](https://skill-lab-demo.onrender.com/analysis) · [Weekly six-country feed](https://skill-lab-demo.onrender.com/weekly)
 
@@ -10,11 +10,13 @@ The [weekly scheduler on main](https://github.com/hu-kun/Current_Tech_Stack_Summ
 
 ### Skill demand
 
-[Trends](https://skill-lab-demo.onrender.com/trends) ranks 39 tools. [Compare](https://skill-lab-demo.onrender.com/compare?country=US&job_type=data-engineering&skill=Python&against=SQL) shows two tools, their overlap and the underlying postings. Both pages filter by country, title-based job family, week and required or preferred labels. The default follows the latest release. Choosing a specific week pins the date. The optional profile check runs entirely in the browser.
+[Trends](https://skill-lab-demo.onrender.com/trends) ranks 39 tools. [Compare](https://skill-lab-demo.onrender.com/compare?country=US&job_type=data-engineering&skill=Python&against=SQL) shows two tools, their overlap and the underlying postings. Both pages filter by country, title-based job family, week and required or preferred labels. The homepage opens Trends. Full sample combines up to 12 weeks through the latest release. Latest weekly run follows the newest weekly collection. Choosing a specific weekly run pins the date. The optional profile check runs entirely in the browser.
 
-Each tool counts once per posting. The denominator includes jobs without tracked terms and excludes incomplete or failed classifications. The charts show daily shares within a week or up to 12 weeks ending at the selected cutoff. Change is the difference in percentage points from the previous calendar week. Missing snapshots and empty samples have no measured share. Country quotas and the mix of employers limit how far these results generalize.
+Each tool counts once per posting. The denominator includes jobs without tracked terms and excludes incomplete or failed classifications. The charts use posting dates. A partial first week stays in the total and daily chart but is omitted from the weekly plot. Change is the difference in percentage points from the previous calendar week. Missing snapshots and empty samples have no measured share. Country quotas and the mix of employers limit how far these results generalize.
 
-The [16-job simulator](https://skill-lab-demo.onrender.com/compare?mode=study) and the frozen 500-job study are separate from this series.
+The dashboard and /api/demand include the 500-job MiniLM baseline when its posting dates fall in the selected window. Deduplication uses provider and posting ID or exact URL, with the newest complete weekly label taking precedence. Different job IDs can represent similar roles. The first merged release had 731 distinct postings after 68 overlaps. The chart marks when sampling expanded beyond the US. Country coverage, employer mix and model differences affect the trend. Use /api/weekly/demand or ?week=latest for weekly collection data alone.
+
+The [16-job simulator](https://skill-lab-demo.onrender.com/compare?mode=study) and [study overview](https://skill-lab-demo.onrender.com/?mode=study) remain under Research.
 
 ## MiniLM study
 

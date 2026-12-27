@@ -1,0 +1,20 @@
+{% macro icon(name,size=17) -%}
+{% set paths={
+'trends':'M3 18l6-7 4 3 8-10M15 4h6v6',
+'compare':'M4 5h11M11 1l4 4-4 4M20 19H9m4-4-4 4 4 4M4 12h16',
+'jobs':'M5 7h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V9q0-2 2-2ZM9 7V4h6v3M3 12q9 4 18 0M12 13v3',
+'down':'M6 9l6 6 6-6',
+'more':'M4 6h16M4 12h16M4 18h16',
+'globe':'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2q-8 10 0 20 8-10 0-20Z',
+'layers':'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+'calendar':'M4 5h16q1 0 1 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 1-2ZM7 3v4M17 3v4M3 10h18',
+'reset':'M3 11a9 9 0 1 1 2 7M3 5v6h6',
+'search':'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+'open':'M6 18 18 6M7 6h11v11',
+'info':'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM11 11h1v5m-1 0h2m-1-9v.5',
+'arrow':'M4 12h16m-6-6 6 6-6 6',
+'book':'M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+'link':'M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0L3 14a5 5 0 0 0 7 7l2-2'
+} %}
+<svg aria-hidden="true" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="{{ paths[name] }}"/></svg>
+{%- endmacro %}

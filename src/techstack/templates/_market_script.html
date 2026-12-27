@@ -1,0 +1,287 @@
+const $=id=>document.getElementById(id);
+  const make=(tag,txt,cls)=>{
+    const el=document.createElement(tag);
+    if (txt!==undefined) el.textContent=txt;
+    if (cls) el.className=cls;
+    return el;
+  };
+  const pct=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—';
+  const value=(p,s)=>p.total?p.counts[s]||0:0;
+  const current=report.current;
+  const focus=$('skill'), other=$('against');
+const ns='http://www.w3.org/2000/svg';
+function draw(parent,name,attrs={},text){
+  const node=document.createElementNS(ns,name);
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+  if(text!==undefined)node.textContent=text;
+  parent.append(node);return node;
+}
+const dateText=(date,year=false)=>new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{
+  month:'short',day:'numeric',year:year?'numeric':undefined,timeZone:'UTC'
+});
+const colors=['#f4521e','#385dc7'];
+// Stop the line at missing observations, keeping true zeroes on the axis.
+function segments(series,s,x,y){
+  const runs=[];let run;
+  series.forEach((p,i)=>{
+    if(!p.total){run=null;return}
+    if(!run){run=[];runs.push(run)}
+    run.push([x(i),y(100*value(p,s)/p.total)]);
+  });
+  return runs;
+}
+function sparkline(target,series,s){
+  target.replaceChildren();
+  if(series.length<2){target.textContent='—';return}
+  const svg=draw(target,'svg',{viewBox:'0 0 60 22',width:'100%',height:22,'aria-hidden':true});
+  const max=Math.max(1,...series.map(p=>p.total?100*value(p,s)/p.total:0));
+  for(const run of segments(series,s,i=>2+56*i/(series.length-1),n=>19-16*n/max)){
+    if(run.length===1)draw(svg,'circle',{cx:run[0][0],cy:run[0][1],r:1.8,fill:'currentColor'});
+    else draw(svg,'polyline',{points:run.join(' '),fill:'none',stroke:'currentColor','stroke-width':1.55,'stroke-linejoin':'round','stroke-linecap':'round'});
+  }
+}
+function plot(){
+  const host=$('chart'), w=host.clientWidth,h=host.clientHeight;
+  if(!w||!h)return;
+  const narrow=w<500, l=narrow?36:46,r=narrow?17:25,top=17,base=h-($("view").value==="weekly"?53:35);
+  const weekly=$('view').value==='weekly';
+  const step=(w-l-r)/Math.max(1,series.length-1);
+  const x=i=>series.length===1?(w+l-r)/2:l+i*step;
+  const peak=Math.max(0,...series.flatMap(p=>skills.map(s=>p.total?100*value(p,s)/p.total:0)));
+  const max=[5,10,20,30,40,50,60,80,100].find(v=>v>=peak);
+  const y=n=>base-n*(base-top)/max;
+  host.replaceChildren();
+  const svg=draw(host,'svg',{width:w,height:h,role:'group','aria-label':$('view').value+' share of postings'});
+  const defs=draw(svg,'defs');
+  const ticks=[5,10,50,100].includes(max)?5:([30,60].includes(max)?3:4);
+  for(let i=0;i<=ticks;i++){
+    const n=i*max/ticks;
+    draw(svg,'line',{x1:l,x2:w-r,y1:y(n),y2:y(n),stroke:'#dfe3e8','stroke-dasharray':i?'3 4':'none'});
+    draw(svg,'text',{x:l-10,y:y(n)+4,'text-anchor':'end',fill:'currentColor'},n+'%');
+  }
+  const interval=Math.max(1,Math.ceil((narrow?43:56)/step));
+  series.forEach((p,i)=>{
+    if(i%interval===0)draw(svg,'text',{x:x(i),y:base+23,'text-anchor':'middle',fill:'currentColor'},dateText(p.date));
+    if(weekly&&i%interval===0)draw(svg,'text',{x:x(i),y:base+40,'text-anchor':'middle',fill:'#737985'},p.missing?'—':p.total+(narrow?'':p.total===1?' job':' jobs'));
+    if(!p.total)draw(svg,'text',{x:x(i),y:y(max*.46),'text-anchor':'middle',fill:'#9399a3'},'—');
+  });
+  skills.forEach((s,k)=>{
+    const gradient=draw(defs,'linearGradient',{id:'shade'+k,x1:'0%',x2:'0%',y1:'0%',y2:'100%'});
+    draw(gradient,'stop',{offset:'0%','stop-color':colors[k],'stop-opacity':compare ? .13 : .21});
+    draw(gradient,'stop',{offset:'100%','stop-color':colors[k],'stop-opacity':.012});
+    for(const run of segments(series,s,x,y)){
+      const path='M'+run.join(' L');
+      if(run.length>1){
+        draw(svg,'path',{d:path+' L'+run.at(-1)[0]+','+base+' L'+run[0][0]+','+base+' Z',fill:'url(#shade'+k+')'});
+        draw(svg,'path',{d:path,stroke:colors[k],fill:'none','stroke-width':2.6,'stroke-linejoin':'round','stroke-dasharray':k?'7 4':'none'});
+      }
+      for(const [cx,cy] of run)draw(svg,'circle',{cx,cy,r:3.7,fill:'white',stroke:colors[k],'stroke-width':2.2});
+    }
+  });
+  if(weekly&&report.combined&&!state.country){
+    const boundary=series.findIndex(p=>p.date===report.first_weekly);
+    if(boundary>0){
+      const at=x(boundary)-step/2;
+      draw(svg,'line',{x1:at,x2:at,y1:top,y2:base,stroke:'#9097a2','stroke-dasharray':'3 4'});
+    }
+  }
+  const guide=draw(svg,'line',{y1:top,y2:base,stroke:'#858c96','stroke-dasharray':'4 3',visibility:'hidden'});
+  const tip=make('div',undefined,'hovercard');tip.hidden=true;tip.setAttribute('aria-hidden','true');host.append(tip);
+  function hide(){guide.setAttribute('visibility','hidden');tip.hidden=true}
+  series.forEach((p,i)=>{
+    const start=i===0?l-10:x(i)-step/2,end=i===series.length-1?w:x(i)+step/2;
+    const detail=p.total?skills.map(s=>s+'   '+value(p,s)+' / '+p.total+'   ·   '+pct(value(p,s),p.total)):[p.missing?'Missing snapshot':'No matching jobs'];
+    const date=(weekly?'Week ending ':'')+dateText(p.date,true);
+    if(weekly&&report.combined&&!state.country&&!p.missing)detail.push(p.date<report.first_weekly?'US study':'Six-country collection'+(p.date===report.first_weekly&&report.sources.MiniLM?' + US study':''));
+
+    const hit=draw(svg,'rect',{class:'point',x:start,y:0,width:end-start,height:h,tabindex:0,role:'img','aria-label':[date,...detail].join(', ')});
+    draw(hit,'desc',{},[date,...detail].join(' · '));
+    function show(){
+      guide.setAttribute('visibility','visible');
+      for(const attr of ['x1','x2'])guide.setAttribute(attr,x(i));
+      tip.replaceChildren(make('b',date),...detail.map(line=>make('div',line)));
+      tip.hidden=false;
+      tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,x(i)>w*.52?x(i)-tip.offsetWidth-10:x(i)+10))+'px';
+      tip.style.top='8px';
+    }
+    hit.onpointerenter=hit.onfocus=hit.onclick=show;
+    hit.onblur=hide;hit.onkeydown=e=>{if(e.key==='Escape')hide()};
+  });
+  host.onpointerleave=e=>{if(e.pointerType!=='touch')hide()};
+}
+
+let a,b,jobs,limit,skills,series;
+let grouping=state.job_type && !state.country?'country':'job_type';
+function insights(){
+  const pool=report.jobs;
+  const matches=(j)=>skills.every(s=>j.skills.includes(s));
+  const used=pool.filter(matches);
+  const title=skills.join(' + ');
+  const groups=Object.entries(grouping==='country'?countries:types).map(([code,label])=>{
+    const local=pool.filter(j=>j[grouping]===code);
+    return {label,code,count:local.filter(matches).length,total:local.length};
+  }).filter(x=>x.total).sort((a,b)=>b.total-a.total);
+  for(const el of document.querySelectorAll('[data-group]'))el.setAttribute('aria-pressed',String(el.dataset.group===grouping));
+  $('break-title').textContent='Demand by '+(grouping==='country'?'country':'job type');
+  $('break-note').textContent='Share listing '+title+' in each group, largest samples first.';
+  function bar(target,label,count,total,fn){
+    const row=make('button',undefined,'bar');
+    row.type='button';const track=make('span'),fill=make('i');
+    fill.style.width=(100*count/total)+'%';track.append(fill);
+    row.append(make('span',label),track,make('small',count+'/'+total),make('b',pct(count,total)));
+    row.onclick=fn;target.append(row);
+  }
+  const bars=$('bars'),related=$('related');
+  bars.replaceChildren();related.replaceChildren();
+  for(const g of groups)bar(bars,g.label,g.count,g.total,()=>{
+    $(grouping).value=state[grouping]===g.code?'':g.code;
+    $('scope').requestSubmit();
+  });
+  if(!groups.length)bars.append(make('p','No groups in this selection.'));
+  const others=report.ranking.filter(r=>!skills.includes(r.skill))
+    .map(r=>({skill:r.skill,count:used.filter(j=>j.skills.includes(r.skill)).length}))
+    .filter(r=>r.count).sort((a,b)=>b.count-a.count).slice(0,6);
+  $('related-title').textContent='Often paired with '+title;
+  $('related-note').textContent=used.length+' jobs list '+title+'. Select a skill to compare it with '+a+'.';
+  for(const item of others)bar(related,item.skill,item.count,used.length,()=>{
+    const params=new URLSearchParams(location.search);
+    params.set('skill',a);params.set('against',item.skill);
+    location.assign('/compare?'+params);
+  });
+  if(!others.length)related.append(make('p','No additional skills in these postings.'));
+}
+for(const el of document.querySelectorAll('[data-group]'))el.onclick=()=>{grouping=el.dataset.group;insights()};
+function summary(){
+  $('summary').replaceChildren();
+  const total=current.total;
+  for(const s of skills){
+    const n=value(current,s), delta=report.ranking.find(r=>r.skill===s).delta;
+    const result=compare?make('div'):$('summary');
+    const note=make('span',total?n+' of '+total+' jobs':'No jobs','context');
+    if(delta!==null)note.append(make('span','  ·  '+(delta>0?'+':'')+delta.toFixed(1)+' pp vs last week',delta>0?'up':delta<0?'down':''));
+    result.append(make('span',pct(n,total),'number'),note);
+    if(compare)$('summary').append(result);
+  }
+  if(!compare)return;
+  const both=report.jobs.filter(j=>j.skills.includes(a)&&j.skills.includes(b)).length;
+  const either=value(current,a)+value(current,b)-both;
+  const panel=$('distribution'),stack=make('div',undefined,'stack');
+  panel.replaceChildren(make('div',pct(both,total),'number'),make('p',both+' jobs list both skills'),stack);
+  const parts=[[a+' only',value(current,a)-both,'one','a'],['Both skills',both,'mix','both'],[b+' only',value(current,b)-both,'two','b']];
+  for(const [label,count,cls,mode] of parts){
+    if(count){
+      const chunk=make('div',undefined,cls);
+      chunk.style.flex=String(count);chunk.title=label+' · '+count+' of '+either+' jobs';stack.append(chunk);
+    }
+    const button=make('button');
+    button.append(make('i',undefined,'dot '+cls),label,make('b',count+' jobs'),make('span','↘'));
+    button.onclick=()=>{$('job-search').value='';$('overlap').value=mode;filterJobs();$('matches').scrollIntoView();$('overlap').focus({preventScroll:true})};
+    panel.append(button);
+  }
+  $('overlap').options[2].textContent=a+' only';$('overlap').options[3].textContent=b+' only';
+}
+for(const el of document.querySelectorAll('[data-view]'))el.onclick=()=>{
+  $('view').value=el.dataset.view;$('view').dispatchEvent(new Event('change'));
+};
+for(const el of document.querySelectorAll('time[datetime]'))el.textContent=dateText(el.dateTime,true);
+for(const opt of Array.from($('week').options).slice(2))opt.textContent=dateText(opt.value,true);
+  function filterJobs(){
+    const mode=$('overlap')?.value||'a';
+    const term=$('job-search').value.trim().toLowerCase();
+    jobs=report.jobs.filter(j=>{
+      if(term&&![j.title,j.company,j.location,...j.skills].join(' ').toLowerCase().includes(term))return false;
+      if(explorer)return true;
+      const x=j.skills.includes(a), y=compare&&j.skills.includes(b);
+      return mode==='both'?x&&y:mode==='either'?x||y:mode==='a'?x&&!y:y&&!x;
+    });
+    limit=10;renderJobs();
+  }
+  function renderJobs(){
+    if(!explorer)$('jump').textContent=jobs.length+' matching '+(jobs.length===1?'job':'jobs')+' ↓';
+    $('matches-title').replaceChildren(explorer?'Postings ':'Matching jobs ',make('small',jobs.length));
+    const list=$('matches-list');list.replaceChildren();
+    if(!jobs.length)list.append(make('p','No matching jobs. Try a different skill or filter.'));
+    for(const j of jobs.slice(0,limit)){
+      const box=make('article',undefined,'listing jobline'), role=make('div');
+      const link=make('a',j.title);
+      link.href=j.url;link.rel='noopener noreferrer';link.target='_blank';
+      const arrow=draw(link,'svg',{width:14,height:14,viewBox:'0 0 24 24','aria-hidden':true});
+      draw(arrow,'path',{d:'M6 18 18 6M7 6h11v11',stroke:'currentColor',fill:'none','stroke-width':2});
+      role.append(link,j.company,make('small',' · '+j.model));
+      const tags=make('div',undefined,'tags');
+      for(const s of j.skills)tags.append(make('span',s,s===a?'selected':compare&&s===b?'alternate':''));
+      const date=make('time',dateText(j.date.slice(0,10)));date.dateTime=j.date;date.title=j.date;
+      box.append(role,make('div',j.location),tags,date);
+      list.append(box);
+    }
+    $('more').hidden=jobs.length<=limit;
+  }
+  function calculate(){
+    if(!$('profile'))return;
+    const have=new Set(Array.from(document.querySelectorAll('#profile input:checked'),e=>e.value));
+    const base=report.jobs.filter(j=>j.required.length);
+    const covered=(...extra)=>base.filter(j=>j.required.every(s=>have.has(s)||extra.includes(s))).length;
+    const n=covered();
+    $('gain').textContent=base.length ? 'You cover '+n+' of '+base.length+' jobs. Adding '+a+' covers '+covered(a)+', adding '+b+' covers '+covered(b)+', and adding both covers '+covered(a,b)+' (+'+(covered(a,b)-n)+')':'No jobs have tracked requirements in this filter.';
+  }
+  function update(event){
+    if(other.value===focus.value){
+      const change=event?.target===other?focus:other;
+      change.value=report.ranking.find(r=>r.skill!==focus.value).skill;
+    }
+    a=focus.value;b=other.value;
+    const weekly=$('view').value==='weekly';
+    skills=compare?[a,b]:[a];
+    series=weekly?report.weeks:report.daily;
+    if(report.combined){
+      if(weekly&&report.partial&&series.length>1)series=series.slice(1);
+      if($('partial'))$('partial').textContent=weekly&&report.partial?'The chart omits the partial first week.':'';
+      const first=series.findIndex(p=>!p.missing);
+      if(first>0)series=series.slice(first);
+    }
+    for(const button of document.querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',String(button.dataset.view===$('view').value));
+    summary();insights();
+    $('time-note').textContent=weekly?'Share by week ending Sunday · Job counts below dates':'Share by posting day · 06:00 Beijing cutoff';
+    plot();
+    if(!compare){
+      $('spark-label').textContent=weekly?'Weekly':'Daily';
+      for(const row of document.querySelectorAll('.pick'))sparkline(row.querySelector('.spark'),series,row.dataset.skill);
+    }
+    for(const row of document.querySelectorAll('.pick')){
+      row.classList.toggle('chosen',row.dataset.skill===a);
+      row.setAttribute('aria-pressed',row.dataset.skill===a?'true':'false');
+    }
+    const q=new URLSearchParams({...state,skill:a,against:b});
+    if(event?.target===$('view')) state.view=$('view').value;
+    if(state.view) q.set('view',state.view);
+    for(const [name,v] of [...q]) if(!v)q.delete(name);
+    for(const link of document.querySelectorAll('nav a,#cross,.all-jobs')){
+      if(['/trends','/compare','/openings'].includes(link.pathname))link.search=q.toString();
+    }
+    history.replaceState(null,'',location.pathname+'?'+q+location.hash);
+    filterJobs();calculate();
+  }
+  $('job-search').oninput=filterJobs;
+  $('more').onclick=()=>{limit+=20;renderJobs()};
+  for(const el of $('scope').querySelectorAll('select'))el.onchange=()=>$('scope').requestSubmit();
+  if(explorer){filterJobs();return}
+  focus.value=state.skill||report.ranking[0].skill;
+  other.value=state.against||report.ranking.find(r=>r.skill!==focus.value).skill;
+  $('view').value=state.view||(report.weeks.filter(p=>p.total).length>1?'weekly':'daily');
+  for(const control of [focus,other,$('view')])control.addEventListener('change',update);
+  $('overlap')?.addEventListener('change',filterJobs);
+  $('profile')?.addEventListener('change',calculate);
+  $('clear-profile')?.addEventListener('click',()=>{
+    for(const c of document.querySelectorAll('#profile input'))c.checked=false;
+    calculate();
+  });
+  for(const row of document.querySelectorAll('.pick'))row.onclick=()=>{
+    focus.value=row.dataset.skill;update();focus.focus({preventScroll:true});if(innerWidth<=880)$('history').scrollIntoView({block:'start'});
+  };
+  $('search')?.addEventListener('input',e=>{
+    const term=e.target.value.trim().toLowerCase();
+    for(const row of document.querySelectorAll('.pick'))row.hidden=!row.dataset.skill.toLowerCase().includes(term);
+    $('search-empty').hidden=!!document.querySelector('.pick:not([hidden])');
+  });
+  update();
+  new ResizeObserver(plot).observe($('chart'));
