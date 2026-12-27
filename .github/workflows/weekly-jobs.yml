@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       refresh:
-        description: "Run the current scheduled week if still off-peak and unreserved"
+        description: "Refresh off-peak. Recheck completed weeks without billing or publishing again."
         type: boolean
         default: false
 permissions:
@@ -69,6 +69,10 @@ jobs:
             git worktree add --orphan -b weekly-data "$RUNNER_TEMP/published"
           fi
           cd "$RUNNER_TEMP/published"
+          if [[ -f "archive/$day.json" ]]; then
+            echo "recheck=$day" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [[ -e "slots/$day" ]]; then
             echo "Slot already reserved. No repeat billing."
             exit 0
@@ -79,6 +83,11 @@ jobs:
           git commit -m "Reserve weekly budget for $day"
           git push origin HEAD:refs/heads/weekly-data
           echo "day=$day" >> "$GITHUB_OUTPUT"
+      - name: Recheck completed week without paid calls
+        if: steps.reserve.outputs.recheck != ''
+        env:
+          DAY: ${{ steps.reserve.outputs.recheck }}
+        run: python weekly/recheck.py "$RUNNER_TEMP/published/archive/$DAY.json"
       - name: Collect and classify in the off-peak window
         if: steps.reserve.outputs.day != ''
         env:

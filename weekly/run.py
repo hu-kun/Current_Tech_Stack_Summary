@@ -34,20 +34,35 @@ def now():
     return datetime.now(timezone.utc)
 
 
-def slot(t):
-    """Keep the Saturday 22:00 UTC cutoff even when GitHub delays the start.
+# DeepSeek publishes peak hours in UTC. During both blocks the China
+# calendar date equals the UTC date. Treat unknown holidays as weekdays.
+# Official holiday dates and provider policy are linked in weekly/README.md.
+HOLIDAYS = {
+    2026: ((101, 103), (215, 223), (404, 406), (501, 505), (619, 621),
+           (925, 927), (1001, 1007)),
+    2027: ((101, 103), (205, 213), (403, 405), (501, 505), (609, 609),
+           (915, 915), (1001, 1007)),
+}
 
-    The entire UTC weekend is off-peak. Stop at Monday 00:00 UTC, leaving
-    one hour of margin before the earliest weekday peak. Never move the week.
-    """
-    if t.tzinfo is None:
+
+def off_peak(t):
+    if t.utcoffset() is None:
         raise ValueError("Expected a timezone-aware clock")
+    utc = t.astimezone(timezone.utc)
+    if utc.weekday() >= 5 or not (1 <= utc.hour < 4 or 6 <= utc.hour < 10):
+        return True
+    day = utc.month * 100 + utc.day
+    return any(start <= day <= end for start, end in HOLIDAYS.get(utc.year, ()))
+
+
+def slot(t):
+    """Anchor every permitted run to the latest Sunday 06:00 Beijing cutoff."""
+    if not off_peak(t):
+        raise RuntimeError("DeepSeek peak hours. No API calls allowed.")
     t = t.astimezone(timezone.utc)
     saturday = t - timedelta(days=(t.weekday() - 5) % 7)
     end = saturday.replace(hour=22, minute=0, second=0, microsecond=0)
-    if not end <= t < end + timedelta(hours=26):
-        raise RuntimeError("Outside off-peak refresh window (Sat 22:00 to Mon 00:00 UTC)")
-    return end
+    return end if t >= end else end - timedelta(weeks=1)
 
 
 def publication_day(t, retry_subject=""):
