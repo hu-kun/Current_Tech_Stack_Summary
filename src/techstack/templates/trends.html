@@ -11,6 +11,7 @@
 </p>
 
 <form class="panel filters" method="get" action="/trends">
+  {% if recent_enabled %}<input type="hidden" name="mode" value="study">{% endif %}
   {{ filter_fields(filter_form) }}
   <label>Period
     <select name="period">

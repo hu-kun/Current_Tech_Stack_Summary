@@ -38,6 +38,7 @@
 {% endblock %}
 {% block content %}
 <h1>Compare skills</h1>
+{% if recent_enabled %}<p><a href="/compare">Compare weekly demand across six countries</a></p>{% endif %}
 {% if empty %}
 <div class="panel" id="compare-empty-state">
   <h2>No published snapshot data is available yet</h2>

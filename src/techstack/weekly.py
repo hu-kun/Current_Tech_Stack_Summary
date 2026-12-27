@@ -1,4 +1,4 @@
-"""Read the public weekly branch into an isolated Postgres table, never into comparisons."""
+"""Read the public weekly branch into an isolated Postgres table, including earlier cutoffs after restarts."""
 import asyncio
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -13,6 +13,10 @@ from psycopg.types.json import Jsonb
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
+FIRST = datetime(2026,12,26,22,tzinfo=timezone.utc)
+TOOLS = tuple(sorted(("Python|SQL|Java|Go|Scala|JavaScript|TypeScript|C++|Rust|React|PyTorch|TensorFlow|LLM|RAG|"
+         "Airflow|dbt|Spark|Databricks|Snowflake|Flink|Kafka|Hadoop|BigQuery|Redshift|Docker|Kubernetes|"
+         "Terraform|AWS|Azure|GCP|PostgreSQL|Redis|Elasticsearch|LangChain|Looker|Tableau|pandas|NumPy|Power BI").split("|"), key=str.lower))
 URL = "https://raw.githubusercontent.com/hu-kun/Current_Tech_Stack_Summary/weekly-data/latest.json"
 PLAN = json.loads(Path("config/weekly_plan.json").read_text())
 COUNTRIES = {"US":"United States", "GB":"United Kingdom", "DE":"Germany", "CA":"Canada",
@@ -50,7 +54,7 @@ def validate(data):
         check(len(j["claims"])<=39 and len({c["skill"] for c in j["claims"]})==len(j["claims"]))
         for c in j["claims"]:
             check(set(c)=={"kind","line","skill"} and c["kind"] in KINDS and type(c["line"]) is int
-                  and c["line"]>0 and re.fullmatch(r"[A-Za-z][A-Za-z0-9+ ]{0,24}",c["skill"]))
+                  and c["line"]>0 and c["skill"] in TOOLS)
     return end
 
 
@@ -67,6 +71,22 @@ def initialize(database_url):
         db.execute("CREATE TABLE IF NOT EXISTS weekly_catalog (cutoff timestamptz PRIMARY KEY, payload jsonb NOT NULL)")
 
 
+def save(database_url, data, expected=None):
+    end=validate(data)
+    check(end >= FIRST and (expected is None or end==expected))
+    with writer(database_url) as db:
+        db.execute("INSERT INTO weekly_catalog VALUES (%s,%s) ON CONFLICT DO NOTHING",(end,Jsonb(data)))
+    return end
+
+
+def missing_dates(end, existing):
+    day=end-timedelta(days=7)
+    while day>=FIRST:
+        if day not in existing:
+            yield day
+        day-=timedelta(days=7)
+
+
 def sync(database_url):
     with httpx.Client(timeout=10,follow_redirects=False) as client:
         response=client.get(URL)
@@ -74,11 +94,24 @@ def sync(database_url):
             return "pending"
         response.raise_for_status()
         check(len(response.content)<3_000_000)
-        data=response.json()
-    end=validate(data)
-    with writer(database_url) as db:
-        db.execute("INSERT INTO weekly_catalog VALUES (%s,%s) ON CONFLICT DO NOTHING",(end,Jsonb(data)))
-    return "ready"
+        end=save(database_url,response.json())
+        # Make the newest release available before backfilling. Never invent an
+        # observation for an absent week or accept a file for the wrong cutoff.
+        with writer(database_url) as db:
+            known={row[0] for row in db.execute("SELECT cutoff FROM weekly_catalog")}
+        status="ready"
+        for day in missing_dates(end, known):
+            stamp=(day+timedelta(hours=8)).date().isoformat()
+            try:
+                earlier=client.get(URL.replace("latest.json",f"archive/{stamp}.json"))
+                if earlier.status_code==404:
+                    continue
+                earlier.raise_for_status()
+                check(len(earlier.content)<3_000_000)
+                save(database_url,earlier.json(),day)
+            except (httpx.HTTPError, ValueError, KeyError, TypeError):
+                status="retry"
+        return status
 
 
 async def monitor(app, database_url):
@@ -111,4 +144,4 @@ def register(app, templates, context):
             counts=Counter(j["country"] for j in rows),
             notes=["We fixed the country quotas from 322 deduplicated postings in a seven-day sample ending December 26, 2026 UTC. The employer mix affects each share.",
                    "Greenhouse uses first publication, Ashby uses publication and SmartRecruiters uses release dates. Posts may be republished or closed.",
-                   "DeepSeek classifies short excerpts containing tracked terms. Verify each qualification with the employer. The comparison sample stays separate."]))
+                   "DeepSeek classifies short excerpts containing tracked terms. Verify each qualification with the employer. Trends and Compare use this weekly series."]))

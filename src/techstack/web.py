@@ -637,7 +637,9 @@ def create_app(
         return context
 
     if facts_mode:
-        from . import recent, weekly
+        from . import demand, recent, weekly
+
+        weekly_view = demand.register(app, templates, lambda request, **kw: page_context(request, ReportFilters(), {}, **kw))
 
         weekly.register(app, templates, lambda request, **kw: page_context(request, ReportFilters(), {}, **kw))
         recent.register(app, templates, lambda request, **kw: page_context(request, ReportFilters(), {}, **kw))
@@ -714,6 +716,8 @@ def create_app(
         period: str = "month",
         top: int = 15,
     ):
+        if facts_mode and request.query_params.get("mode") != "study":
+            return weekly_view(request, "trends")
         filters, filter_form = _filters_from_params(
             config, location, role_regex, company, include_inactive
         )
@@ -1361,6 +1365,8 @@ def create_app(
         mode: str | None = None,
         snapshot_id: str | None = None,
     ):
+        if facts_mode and mode not in ("sample", "study") and snapshot_id is None:
+            return weekly_view(request, "compare")
         # GET is reserved for blank pages and public fixture/snapshot selection.
         # Personal inputs (reported skills, trials, find_pair) are accepted only
         # through POST so they never appear in URLs or access logs.
@@ -1419,6 +1425,8 @@ def create_app(
         scope: str = "us_de_ai",
         newer_snapshot_id: int | None = None,
     ):
+        if facts_mode and request.query_params.get("mode") != "study" and newer_snapshot_id is None:
+            return weekly_view(request, "trends")
         try:
             with session_scope() as session:
                 session.execute(text("SET TRANSACTION READ ONLY"))

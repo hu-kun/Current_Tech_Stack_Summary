@@ -1,4 +1,4 @@
-# Skill Lab · US engineering jobs
+# Skill Lab · Engineering jobs across six countries
 
 [Open the app](https://skill-lab-demo.onrender.com/) · [Browse 500 US tech jobs](https://skill-lab-demo.onrender.com/recent) · [View 16 comparison jobs](https://skill-lab-demo.onrender.com/jobs) · [Compare skills](https://skill-lab-demo.onrender.com/compare)
 
@@ -6,7 +6,15 @@
 
 ## Weekly updates
 
-The [weekly scheduler on main](https://github.com/hu-kun/Current_Tech_Stack_Summary/tree/main/weekly) collects public openings each Sunday at 06:00 Beijing time. It keeps a dated archive on the weekly-data branch. It makes budgeted calls to DeepSeek for tracked mentions. This Docker service holds no model credentials. Every 15 minutes while awake and on startup, the sync worker checks the fixed public URL, validates the latest snapshot and inserts it into a dedicated PostgreSQL table keyed by cutoff. Repeated imports have no effect. A failed fetch preserves existing rows. After a restart, the worker recovers the latest public batch from Git. Read-only request handlers serve /weekly and /api/weekly.
+The [weekly scheduler on main](https://github.com/hu-kun/Current_Tech_Stack_Summary/tree/main/weekly) collects public openings each Sunday at 06:00 Beijing time. It keeps a dated archive on the weekly-data branch. It makes budgeted calls to DeepSeek for tracked mentions. This Docker service holds no model credentials. Every 15 minutes while awake and on startup, the sync worker checks the fixed public URL, validates the latest snapshot and inserts it into a dedicated PostgreSQL table keyed by cutoff. Repeated imports have no effect. A failed fetch preserves existing rows. On restart it restores the latest batch first and then checks the dated archive for missing weeks. Read-only routes serve /weekly, /api/weekly and /api/weekly/demand.
+
+### Skill demand
+
+[Trends](https://skill-lab-demo.onrender.com/trends) ranks 39 tools. [Compare](https://skill-lab-demo.onrender.com/compare?country=US&job_type=data-engineering&skill=Python&against=SQL) shows two tools, their overlap and the underlying postings. Both pages filter by country, title-based job family, week and required or preferred labels. The default follows the latest release. Choosing a specific week pins the date. The optional profile check runs entirely in the browser.
+
+Each tool counts once per posting. The denominator includes jobs without tracked terms and excludes incomplete or failed classifications. The charts show daily shares within a week or up to 12 weeks ending at the selected cutoff. Change is the difference in percentage points from the previous calendar week. Missing snapshots and empty samples have no measured share. Country quotas and the mix of employers limit how far these results generalize.
+
+The [16-job simulator](https://skill-lab-demo.onrender.com/compare?mode=study) and the frozen 500-job study are separate from this series.
 
 ## MiniLM study
 

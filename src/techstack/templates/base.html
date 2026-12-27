@@ -145,18 +145,18 @@
     <div class="wrap">
       <div class="brand">
         <a href="/">Skill Lab</a>
-        <span class="sub">{% if active_nav in ["weekly", "analysis", "recent"] %}Engineering jobs{% else %}Data engineering &amp; AI engineering · {{ "US job sample" if release and not synthetic and active_nav not in ["replay","replay_blind"] else "Synthetic demo" }}{% endif %}</span>
+        <span class="sub">{% if market or active_nav in ["weekly", "analysis", "recent"] %}Engineering jobs{% else %}Data engineering &amp; AI engineering · {{ "US job sample" if release and not synthetic and active_nav not in ["replay","replay_blind"] else "Synthetic demo" }}{% endif %}</span>
       </div>
       <nav aria-label="Main">
         <a href="/" class="{{ 'active' if active_nav == 'overview' else '' }}">Overview</a>
         {% if recent_enabled %}<a href="/recent" class="{{ 'active' if active_nav == 'recent' else '' }}">500 tech jobs</a>
         <a href="/analysis" class="{{ 'active' if active_nav == 'analysis' else '' }}">AI extraction</a>
         <a href="/weekly" class="{{ 'active' if active_nav == 'weekly' else '' }}">Weekly jobs</a>{% endif %}
-        <a href="/trends" class="{{ 'active' if active_nav == 'trends' else '' }}">Trends</a>
+        <a href="/trends{{ suffix|default('') }}" class="{{ 'active' if active_nav == 'trends' else '' }}">Trends</a>
         <a href="/jobs" class="{{ 'active' if active_nav == 'jobs' else '' }}">{{ "Skill sample" if recent_enabled else "Job search" }}</a>
         <a href="/learning" class="{{ 'active' if active_nav == 'learning' else '' }}">Learning priorities</a>
-        <a href="/compare" class="{{ 'active' if active_nav == 'compare' else '' }}">Compare</a>
-        <a href="/compare/changes" class="{{ 'active' if active_nav == 'compare_changes' else '' }}">Weekly changes</a>
+        <a href="/compare{{ suffix|default('') }}" class="{{ 'active' if active_nav == 'compare' else '' }}">Compare</a>
+        {% if not recent_enabled %}<a href="/compare/changes" class="{{ 'active' if active_nav == 'compare_changes' else '' }}">Weekly changes</a>{% endif %}
         <a href="/replay" class="{{ 'active' if active_nav == 'replay' else '' }}">Replay</a>
         <a href="/ask" class="{{ 'active' if active_nav == 'ask' else '' }}">Ask</a>
         <a href="/sample" class="{{ 'active' if active_nav == 'sample' else '' }}">Sample report</a>

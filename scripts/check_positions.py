@@ -37,10 +37,10 @@ home = fetch("/")
 assert "16 selected US postings" in home and "five fictional jobs" not in home
 assert "16 / 16" in home
 jobs = fetch("/jobs")
-compare = fetch("/compare")
+compare = fetch("/compare?mode=study")
 for r in rows:
     assert r["url"] in jobs and r["url"] in compare
-for path in ["/trends", "/learning", "/compare/changes", "/ask", "/sample"]:
+for path in ["/trends?mode=study", "/learning", "/compare/changes?mode=study", "/ask", "/sample"]:
     assert "16 selected US postings" in fetch(path)
 for path in ["/replay", "/replay/blind-review", "/compare?mode=sample"]:
     html = fetch(path)
@@ -98,4 +98,16 @@ assert len(analysis["jobs"]) == 500
 assert "MiniLM context classifier" in fetch("/analysis")
 assert "Weekly tech jobs across six countries" in fetch("/weekly")
 assert sum(fetch("/api/weekly")["quotas"].values()) == 300
+for path, heading in [("/trends","Skill demand over time"),("/compare","Compare skill demand"),("/compare/changes","Skill demand over time")]:
+    html = fetch(path)
+    assert heading in html and "16 selected US postings" not in html
+snap=fetch("/api/weekly")["snapshot"]
+assert snap, "Wait for archive sync"
+weekly=fetch("/api/weekly/demand")["report"]
+usable=[r for r in snap["jobs"] if r["status"] in ("classified","no_hits")]
+assert len(weekly["jobs"])==len(usable)==sum(d["total"] for d in weekly["daily"])
+for entry in weekly["ranking"]:
+    assert entry["count"]==sum(any(c["skill"]==entry["skill"] and c["kind"]=="required" for c in j["claims"]) for j in usable)
+filtered=fetch("/api/weekly/demand?country=US&job_type=data-engineering&metric=either")["report"]
+assert all(x["country"]=="US" and x["job_type"]=="data-engineering" for x in filtered["jobs"])
 print("Checks passed", requests)
