@@ -35,11 +35,26 @@ def now():
 
 
 def slot(t):
+    """Keep the Saturday 22:00 UTC cutoff even when GitHub delays the start.
+
+    The entire UTC weekend is off-peak. Stop at Monday 00:00 UTC, leaving
+    one hour of margin before the earliest weekday peak. Never move the week.
+    """
+    if t.tzinfo is None:
+        raise ValueError("Expected a timezone-aware clock")
     t = t.astimezone(timezone.utc)
-    end = (t-timedelta(days=(t.weekday()-5)%7)).replace(hour=22,minute=0,second=0,microsecond=0)
-    if not end <= t < end + timedelta(hours=3):
-        raise RuntimeError("Outside Sunday 06:00–09:00 Asia/Shanghai")
+    saturday = t - timedelta(days=(t.weekday() - 5) % 7)
+    end = saturday.replace(hour=22, minute=0, second=0, microsecond=0)
+    if not end <= t < end + timedelta(hours=26):
+        raise RuntimeError("Outside off-peak refresh window (Sat 22:00 to Mon 00:00 UTC)")
     return end
+
+
+def publication_day(t, retry_subject=""):
+    day = (slot(t) + timedelta(hours=8)).date().isoformat()
+    if retry_subject and retry_subject.splitlines()[0] != "Retry weekly jobs for " + day:
+        raise ValueError("Retry date must match the current scheduled Sunday")
+    return day
 
 
 def fragments(text):
@@ -81,7 +96,7 @@ class Budget:
         reserve = 3*input_bound+12*MAX_OUTPUT
         if self.reserved+reserve > LIMIT:
             raise RuntimeError("Budget exhausted")
-        key = os.environ["DEEPSEEK_API_KEY"]
+        key = os.environ["DEEPSEEK_API_KEY"].strip()
         if not key or slot(now()) != self.end:
             raise RuntimeError("No key or outside slot")
         self.reserved += reserve
@@ -93,15 +108,19 @@ class Budget:
                       "response_format":{"type":"json_object"},"temperature":0,
                       "messages":[{"role":"system","content":SYSTEM},{"role":"user","content":user}]})
             if response.status_code in (401,402,403,429):
-                raise RuntimeError("DeepSeek authentication, quota or rate limit")
+                print(f"::error::DeepSeek returned HTTP {response.status_code} after {self.calls} requests")
+                raise RuntimeError(f"DeepSeek request blocked (HTTP {response.status_code})")
             response.raise_for_status()
             data=response.json()
             if data["usage"]["prompt_tokens"]>input_bound or data["usage"]["completion_tokens"]>MAX_OUTPUT:
                 raise RuntimeError("Unexpected accounting, stopping")
             return decode(data,len(snippets))
-        except (ValueError, KeyError, TypeError, IndexError, httpx.HTTPError):
+        except (ValueError, KeyError, TypeError, IndexError, httpx.HTTPError) as exc:
             self.bad += 1
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            print("Classification failed", type(exc).__name__, status, flush=True)
             if self.bad >= 10:
+                print(f"::error::Classification error limit after {self.calls} requests. Last error {type(exc).__name__}, status {status}")
                 raise RuntimeError("Model error limit reached") from None
             return None
 
@@ -150,7 +169,9 @@ if __name__ == "__main__":
     if output.exists() or output.name != (end+timedelta(hours=8)).date().isoformat()+".json":
         raise RuntimeError("Invalid weekly destination")
     plan=json.loads((HERE/"plan.json").read_text())
+    print("Scheduled cutoff", end.isoformat(), "started", now().isoformat(), flush=True)
     jobs,failed=collect(plan,end)
+    print("Collected", len(jobs), "jobs. Unavailable boards", failed, flush=True)
     with httpx.Client(timeout=35,follow_redirects=False,trust_env=False) as client:
         data=build(end,jobs,failed,Budget(end,client),plan)
     output.write_text(json.dumps(data,ensure_ascii=False,separators=(",",":"))+"\n")

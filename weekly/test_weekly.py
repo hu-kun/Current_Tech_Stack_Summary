@@ -17,8 +17,19 @@ class Weekly(TestCase):
     def test_slot(self):
         self.assertEqual(run.slot(T),T)
         self.assertEqual(run.slot(T+timedelta(minutes=179)),T)
-        for dt in [-1,180,400,1000]:
+        self.assertEqual(run.slot(T+timedelta(hours=26,seconds=-1)),T)
+        for dt in [-1,1560,1620,1800,2880,10079]:
             self.assertRaises(RuntimeError,run.slot,T+timedelta(minutes=dt))
+
+    def test_delayed_start_keeps_sunday_cutoff(self):
+        late=datetime.fromisoformat("2026-12-27T01:16:35+00:00")
+        self.assertEqual(run.slot(late), T)
+        local=datetime.fromisoformat("2026-12-28T00:34:50+08:00")
+        self.assertEqual(run.slot(local), T)
+        self.assertEqual(run.publication_day(local,"Retry weekly jobs for 2026-12-27"),"2026-12-27")
+        self.assertRaises(ValueError,run.publication_day,local,"Retry weekly jobs for 2026-12-20")
+        self.assertEqual(run.slot(T+timedelta(days=7)), T+timedelta(days=7))
+        self.assertRaises(ValueError,run.slot,T.replace(tzinfo=None))
 
     def test_location(self):
         for a,b in [("London, UK","GB"),("Berlin","DE"),("Toronto","CA"),("Sydney","AU"),
@@ -40,7 +51,7 @@ class Weekly(TestCase):
         b.reserved=run.LIMIT-1
         self.assertRaises(RuntimeError,b.classify,["Python"])
         b.reserved=0
-        clock.return_value=T+timedelta(hours=3)
+        clock.return_value=T+timedelta(hours=26)
         self.assertRaises(RuntimeError,b.classify,["Python"])
         client.post.assert_not_called()
         self.assertLess(300*(3*(5200+len(run.SYSTEM.encode())+1024)+12*run.MAX_OUTPUT),run.LIMIT)

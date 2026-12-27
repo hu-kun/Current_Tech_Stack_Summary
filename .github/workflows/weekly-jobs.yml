@@ -6,6 +6,11 @@ on:
     branches: [main]
     paths: [".github/workflows/weekly-jobs.yml", "weekly/**"]
   workflow_dispatch:
+    inputs:
+      refresh:
+        description: "Run the current scheduled week if still off-peak and unreserved"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -30,7 +35,11 @@ jobs:
           PRESENT: ${{ secrets.DEEPSEEK_API_KEY != '' }}
         run: test "$PRESENT" = true
   refresh:
-    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' ||
+       (github.event_name == 'workflow_dispatch' && inputs.refresh) ||
+       (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Retry weekly jobs for ')))
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -44,10 +53,13 @@ jobs:
       - run: python -m pip install httpx==0.28.1
       - name: Reserve the Sunday budget once, before any inference
         id: reserve
+        env:
+          RETRY_SUBJECT: ${{ github.event_name == 'push' && github.event.head_commit.message || '' }}
         shell: bash
         run: |
           set -euo pipefail
-          day=$(PYTHONPATH=weekly python -c 'from run import *; print((slot(now())+timedelta(hours=8)).date())')
+          day=$(PYTHONPATH=weekly python -c 'import os; from run import publication_day, now; print(publication_day(now(), os.environ["RETRY_SUBJECT"]))')
+          echo "Checking reservation for Beijing Sunday $day at $(date -u)"
           git config user.name "Skill Lab weekly"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           if [[ -n "$(git ls-remote --heads origin weekly-data)" ]]; then
