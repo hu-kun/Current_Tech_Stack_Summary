@@ -2,11 +2,11 @@
 
 This guide covers the original PostgreSQL research portal and command-line tools on `main`. For the current public app, see [Skill Lab](README.md). The [weekly scheduler](weekly/README.md) has its own collection rules and budget controls. The public web app uses [a separate Docker build](https://github.com/hu-kun/Current_Tech_Stack_Summary/blob/demo/render/Dockerfile.render).
 
-Some commands below send data to a paid API when a key is configured. You can explore the public app without a key.
+Some commands below send data to a paid API when a key is configured. The public application requires no key.
 
 ## Project documents
 
-- [Project brief](PROJECT_BRIEF.md) covers the scope, architecture, milestones, evaluation, and cloud launch.
+- [Project brief](PROJECT_BRIEF.md) covers the public architecture, sampling methods and evaluation.
 - [Operations](OPERATIONS.md) covers environment variables, embeddings, scheduled refresh, container/cloud deployment, and the runbook.
 
 ## Requirements
@@ -38,7 +38,7 @@ uv run techstack serve                  # portal at http://127.0.0.1:8000
 uv run techstack report
 ```
 
-If you do not use `uv`, activate a virtual environment, run `pip install -e .`, and call `alembic` / `techstack` from that environment.
+For a standard pip installation, activate a virtual environment, run `pip install -e .`, and call `alembic` / `techstack` from that environment.
 
 `.env` supplies `TECHSTACK_DATABASE_URL` (default when unset: `postgresql+psycopg://techstack:techstack@localhost:5432/techstack`). `TECHSTACK_CONFIG` selects the board configuration (default: `config/boards.yaml`).
 
@@ -46,9 +46,9 @@ If you do not use `uv`, activate a virtual environment, run `pip install -e .`, 
 
 The example configuration in [`config/boards.yaml`](config/boards.yaml) targets AI engineering roles in Singapore. The collector downloads every active posting on each board; the role and location filters are applied in the report so that denominators stay accurate.
 
-Verified live on 2026-12-23 (counts are a point-in-time observation and will change):
+Observed board coverage on December 23, 2026
 
-| Board token | Company | Why it is included | Postings observed | Matching default report filter |
+| Board token | Company | Selection criteria | Postings observed | Matching default report filter |
 | --- | --- | --- | ---: | ---: |
 | `okx` | OKX | Singapore hub with AI engineering roles (AI agent development, chatbot development, ML/data infrastructure) | 419 | 7 |
 | `binance` | Binance | Singapore/Hong Kong listings for AI engineers, LLM data scientists, and search/recommendation algorithm engineers | 234 | 14 |
@@ -175,14 +175,14 @@ uv run techstack skills --company GovTech --location Singapore
 - breakdowns by raw location and by extracted role;
 - a trend by `first_observed_at` period (`--period month|week`) with the per-period denominator, extraction coverage, successful/failed board fetches, `collection_failures`, and `sparse_coverage` flags. Trend periods use first observation dates, not source update dates; collection history begins when the service started observing boards.
 
-### Hand-label evaluation
+### Evaluation against reference labels
 
 ```bash
 uv run techstack evaluate
 uv run techstack evaluate --labels evaluation/hand_labels.yaml --format json
 ```
 
-`evaluate` compares cached extractions (default extraction version and model) with a YAML label set containing `source`, `source_posting_id`, `required_skills`, and `preferred_skills` per posting. It reports identification precision/recall, required-vs-preferred classification accuracy, strict match rate, and per-posting missing/extra/misclassified skills. `evaluation/hand_labels.yaml` contains the 4-posting pilot labels; expand toward about 50 varied postings for a fuller evaluation.
+`evaluate` compares cached extractions (default extraction version and model) with a YAML label set containing `source`, `source_posting_id`, `required_skills`, and `preferred_skills` per posting. It reports identification precision/recall, required-vs-preferred classification accuracy, strict match rate, and per-posting missing/extra/misclassified skills. `evaluation/hand_labels.yaml` contains provisional reference labels for four postings.
 
 ### Learning priorities and local profile
 
@@ -237,7 +237,9 @@ uv run techstack evaluate-search
 uv run techstack evaluate-search --check-answers --format json
 ```
 
-`evaluation/search_questions.yaml` contains 20 questions (RAG, LLMs, PyTorch, vector databases, agents, MLOps, evaluation, security, seniority, and more). Pilot `relevant_postings` labels were added on 2026-12-23 by the assistant after reading the default-sample posting descriptions and extracted skills (Singapore + default AI-engineering title regex, 33 active postings); they are pilot labels, not independent human judgments. `evaluate-search` reports hit rate@k, mean recall@k, and MRR@k; unlabeled questions are listed but excluded, and labels that do not resolve against the database are reported as unresolved. `--check-answers` also runs the question handler and measures how often its citations include a resolved relevant posting (any relevant posting URL, including examples cited outside the retrieval top-k). On the live temp database (30/33 extractions, all 2,321 descriptions embedded with the hashing backend, k=5): hybrid hit@5 100%, mean recall@5 38.5%, MRR@5 0.925; keyword 40.8% recall / 0.917 MRR; semantic 31.1% recall / 0.807 MRR; answer citation support 20/20 (100.0%). Recall@5 is bounded by five results against 3–25 relevant postings per question.
+`evaluation/search_questions.yaml` contains 20 questions with provisional relevance labels generated from posting descriptions and extracted skills. The sample covers Singapore AI engineering roles. Independent human review remains outstanding.
+
+`evaluate-search` reports hit rate, mean recall and mean reciprocal rank at the selected result limit. It excludes unlabeled questions and reports unresolved references. The `--check-answers` option checks whether an answer cites a relevant posting, including examples outside the top retrieval results.
 
 ### Scheduled refresh and deployment
 
@@ -249,7 +251,7 @@ docker compose build && docker compose up -d
 
 The `Dockerfile` installs the locked dependencies with uv, applies migrations, and serves the portal with uvicorn on `$PORT`. `compose.yaml` runs the app beside `pgvector/pgvector:pg16`. See [OPERATIONS.md](OPERATIONS.md) for cron/scheduler examples, cloud deployment steps, embedding model benchmarking, and the operating runbook.
 
-Guarantees:
+### Collection and versioning rules
 
 - **Deduplicate by source ID first:** repeating a collection updates the same `job_postings` row, adds an observation per run, and creates no new version when nothing changed.
 - **Cross-posts are reviewed, not auto-merged:** likely duplicates are stored as pending candidates; confirming a pair records the link while both postings and source links remain intact.
@@ -258,11 +260,28 @@ Guarantees:
 - **Observed dates vs. source dates:** `first_observed_at` / `last_observed_at` record when this service fetched the board. `source_first_published_at` / `source_updated_at` come from Greenhouse's `first_published` and `updated_at` fields and may differ from the true publication date. Collection history begins when the service starts observing boards.
 - **Malformed jobs:** postings missing an ID, title, or URL are skipped with a warning recorded on the board fetch; the rest of the board is still collected.
 
-Live extraction status (2026-12-23, `deepseek-flash`, scoped default sample: Singapore + AI-engineering title regex, 33 postings / 33 distinct descriptions). The earlier `skills-v2` pilot extracted 30/33 (819 skill rows) and failed 3 evidence checks (`conversational AI`, `attack attribution`, `agentic AI` not supported by their quotes). `skills-v3` was run live on the same sample: the first pass with an over-strict 4-word/48-char shape rule failed 22/33 because the model still emits legitimate compounds such as `LoRA/QLoRA` and `continuous integration and delivery`; shape checks were therefore changed to filter offending names instead of failing postings and the limits/rules were relaxed. The rerun extracted 31/33 with 35 skill names filtered out as over-broad/non-skill (examples: `middleware/hook systems`, `plan/execute loops`, `open-source projects`, `content domain`, `content-related user-facing applications`, `publication record`), and retrying the 2 evidence failures left 1 recorded failure (`source code analysis` vs quote `reading source code…`, attempts 2). Final `skills-v3` coverage is 32/33 with 896 extracted skill rows; after applying the expanded alias table and re-normalizing cached rows, 10 rows were re-keyed and 2 duplicate rows removed (894 stored): top required shares are Python 63.6%, LLM 33.3%, RAG 30.3%, CI/CD 24.2%, Java 24.2%, Prompt Engineering 18.2%, PyTorch 18.2%, Go 15.2%, LLM applications 15.2%, Machine Learning 15.2%, multi-agent systems 15.2%, observability 15.2%, SQL 15.2%. On the 4-posting pilot hand-label set (assistant-created labels), `skills-v3` after the alias fixes gives identification precision 91.7% (110/120, vs 100% for v2), recall 97.4% (110/113), required/preferred classification accuracy 100%, strict match 97.4%; errors are missing 2 required (`data handling`, `cloud-native AI infrastructure`) and 1 preferred (`public sector work`), plus 10 extra required terms on the AI Security posting (`adversarial evaluations`, `agents`, `attack simulations`, `automation systems`, `data exfiltration`, `incident response`, `security reviews`, `threat detection`, `threat hunting`, `vulnerability management`) and 0 extra preferred. These are assistant-created pilot labels; expand and independently review them before relying on frequencies. The trend has one observed period because collection history began 2026-12-23.
+## Historical pilot results
 
-Retrieval/answer evaluation (2026-12-23, live temp database with 30/33 extracted postings and hashing embeddings): 20/20 questions labeled with pilot relevance labels; hybrid hit@5 100%, mean recall@5 38.5%, MRR@5 0.925; keyword recall 40.8% / MRR 0.917; semantic recall 31.1% / MRR 0.807; `--check-answers` citation support 20/20 (100%). The optional `ask --llm` path was verified live once with `deepseek-flash` and returned a grounded answer citing six postings; the API key was not stored in the repository.
+The December 23, 2026 collection contained 2,389 postings across five employer boards. The Singapore AI engineering filter selected 33 postings. This pilot covered one observation period and cannot establish a trend.
 
-Not yet deployed: a larger independently reviewed hand-labeled extraction set (~50 postings) and human-reviewed retrieval labels, follow-up on the 1 remaining `skills-v3` evidence failure (`source code analysis`), granular extra terms and 2 missing labeled skills, a chosen pretrained embedding model measured on target hardware, multi-period trend history, cloud hosting with a domain, and recording DeepSeek token usage/cost/latency metrics.
+| Measure | Result |
+| --- | --- |
+| Extraction coverage with `skills-v3` | 32 of 33 postings |
+| Normalized skill records | 894 after alias consolidation and duplicate removal |
+| Identification precision | 110 of 120 predicted terms (91.7%) |
+| Identification recall | 110 of 113 reference terms (97.4%) |
+
+One extraction failed evidence validation. The identification metrics use four postings with provisional, AI-generated labels. The reference set requires independent human review.
+
+A separate retrieval test used 20 questions, hashing embeddings and a database with 30 of the 33 selected postings extracted. Each question had between 3 and 25 relevant postings, so a five-result limit constrained recall.
+
+| Search method | Mean recall at 5 | Mean reciprocal rank at 5 |
+| --- | ---: | ---: |
+| Keyword | 40.8% | 0.917 |
+| Semantic | 31.1% | 0.807 |
+| Hybrid | 38.5% | 0.925 |
+
+Hybrid search returned at least one relevant posting for every question. Each answer cited at least one posting marked relevant. This measure assesses citation overlap only. The [public US study](README.md#model-evaluation) uses a different dataset and evaluation procedure.
 
 ## Tests
 

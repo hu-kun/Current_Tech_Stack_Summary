@@ -1,14 +1,11 @@
-# Retrieval-evaluation questions with pilot relevance labels.
-#
-# Labels below were added on 2026-12-23 by the assistant after reading the
-# default-sample posting descriptions and extracted skills (Singapore +
-# default AI-engineering title regex, 33 active postings). They are pilot
-# labels, not independent human judgments; refine with a human reviewer
-# and re-run:  uv run techstack evaluate-search --check-answers
+# Retrieval evaluation for the Singapore AI engineering sample (33 postings).
+# AI-generated relevance labels derived from descriptions and extracted
+# skills on 2026-12-23. Independent human review remains outstanding.
+# Evaluation command: uv run techstack evaluate-search --check-answers
 #
 # Each question has an optional `query` used for retrieval (defaults to the
 # question text), an optional `mode` (hybrid, keyword, semantic), and
-# `relevant_postings`: postings a reviewer judged relevant for the question.
+# `relevant_postings`: postings identified as relevant to the question.
 #
 # Label relevant postings using either form:
 #   - source: greenhouse

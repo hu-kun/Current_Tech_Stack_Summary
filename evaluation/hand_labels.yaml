@@ -1,7 +1,6 @@
-# Pilot hand-labeled extraction set (4 varied Singapore AI-engineering postings).
-# Labeled on 2026-12-23 by the assistant from each posting's description text
-# to measure the skills-v2 pilot extraction. These are pilot labels, not
-# independent human labels; expand toward ~50 varied postings for evaluation.
+# Pilot extraction reference set for four Singapore AI engineering postings.
+# AI-generated labels derived from posting descriptions on 2026-12-23 for
+# the skills-v2 evaluation. Independent human review remains outstanding.
 version: 1
 labels:
   - source: greenhouse

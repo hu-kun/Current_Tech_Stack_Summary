@@ -1,91 +1,60 @@
-# Current_Tech_Stack_Summary project brief
+# Skill Lab architecture and methodology
 
-## Goal
+[Skill Lab](https://skill-lab-demo.onrender.com/) measures how often employers mention specific technologies and how those frequencies change over time. The learning planner identifies which additional skills would cover the outstanding requirements of the most postings in a selected sample.
 
-Build a public web portal that answers three questions with links to the underlying job postings.
+## System components
 
-1. What skills do employers request for the roles I care about?
-2. How does the share of postings requesting each skill change over time?
-3. Which skills should I learn next, given my current experience?
+| Component | Responsibility | Source |
+| --- | --- | --- |
+| Weekly collection | Schedule collection, classify skill mentions and validate releases | [GitHub Actions workflow](.github/workflows/weekly-jobs.yml) and [Python scheduler](weekly/run.py) on `main` |
+| Publication | Retain dated releases, the latest snapshot and spending reservations | [weekly-data](https://github.com/hu-kun/Current_Tech_Stack_Summary/tree/weekly-data) |
+| Application | Import snapshots, combine datasets, calculate demand and serve reports | [Docker application](https://github.com/hu-kun/Current_Tech_Stack_Summary/tree/demo/render) on Render |
+| Research | Support local extraction, search, duplicate review and evaluation | [Research portal and CLI](LOCAL_DEVELOPMENT.md) on `main` |
 
-Start with AI engineering roles in Singapore. Keep role and location filters configurable. Results describe the employers and postings collected by the service.
+The web application reads published snapshots. It can rebuild the reporting database without repeating collection or incurring inference charges.
 
-## First release
+## Sampling and coverage
 
-- Collect public postings from a small list of company Greenhouse boards. Start with a few boards, then expand toward 10–20 companies. Add Lever and Ashby later if coverage warrants it.
-- Extract required and preferred skills, role, seniority, and experience requirements when stated. Store the supporting text and original URL for each extraction.
-- Show skill counts and shares by role and location, with sample sizes and the observation period.
-- Answer questions about the collected postings using retrieved passages and links. Calculate numeric results with SQL.
-- Compare a user-entered skill list with the sampled requirements and explain the suggested learning priorities. Keep a local profile for personal use. The public portal can accept a skill list for the current request without saving it.
-- Serve a simple dashboard and search page from the web app. Include a sample report for visitors.
+The [collector](weekly/sources.py) reads public Greenhouse, Ashby and SmartRecruiters boards. Each reporting period ends on Sunday at 06:00 Beijing time. It includes postings published after the previous cutoff and through the current cutoff, even if collection starts late.
 
-## Collection and measurement
+The initial seven-day sample ended on December 26, 2026 at 11:06 UTC. The largest-remainder method allocated the 300 weekly places in proportion to the 322 eligible postings in that sample.
 
-Keep the source, source posting ID, company, title, location, URL, description, source dates where available, first observed date, and last observed date. Store changes to descriptions and observations over time. A failed collection run must leave the previous status intact.
+| Country | Initial sample | Fixed weekly target |
+| --- | ---: | ---: |
+| United States | 249 | 232 |
+| United Kingdom | 21 | 20 |
+| Germany | 12 | 11 |
+| Canada | 22 | 20 |
+| Singapore | 11 | 10 |
+| Australia | 7 | 7 |
+| **Total** | **322** | **300** |
 
-Deduplicate by source ID first. Flag likely cross-posts using company, title, location, and description similarity for review. Keep source links when merging records.
+The collector applies title and location filters, prioritizes recent postings and rejects repeated descriptions. If a country has fewer eligible postings than its [allocation](weekly/plan.json), the remaining places stay unfilled. Board selection, location rules and fixed quotas limit comparisons across national markets. Changes in the sample may reflect a different employer mix or reposting activity.
 
-For the first trend view, count distinct postings first observed in each period. Divide the count mentioning a skill by all comparable postings first observed in that period. Show the denominator and filters. A source update date can differ from a publication date. Collecting history begins when the service starts observing boards. Mark periods with sparse coverage or collection failures.
+## Weekly classification and publication
 
-The portal should link to original postings and show summaries. Review source terms before publishing descriptions or excerpts.
+1. **Reserve the reporting period.** The workflow records a dated reservation before inference. An unfinished reservation prevents a second paid attempt for the same period. A subsequent check of a published period compares source records without replacing the release.
+2. **Identify skill mentions.** The scheduler searches for 39 tracked technologies. It submits short numbered excerpts to DeepSeek only when it detects a candidate term. Each request must fall within the configured off-peak window and the US$1 weekly application budget.
+3. **Validate classifications.** The parser accepts one category code per mention. It distinguishes required and preferred skills, duties, examples, other contexts and uncertain classifications. A posting without any candidates remains distinguishable from a partial or failed classification.
+4. **Publish a snapshot.** The workflow writes approved metadata and classification results to the dated archive and the latest release. Full descriptions, credentials and free-form model responses remain outside the public feed.
 
-## Simple architecture
+The [weekly operating guide](weekly/README.md) describes the pricing assumptions, spending controls and recovery procedure.
 
-Use one Python codebase and one PostgreSQL database.
+## Reporting and skill comparison
 
-1. A collection command fetches configured boards and saves posting observations.
-2. An extraction command sends new or changed descriptions to the DeepSeek API. Validate the returned JSON against a schema and preserve source evidence. Cache results by description and extraction version.
-3. SQL computes skill frequencies and trends. Use PostgreSQL with pgvector for semantic retrieval when the search feature is added.
-4. A FastAPI app serves the API and simple HTML pages with Jinja2. Use a scheduled command for refreshes. Begin with a manual command during development.
-5. A question handler selects from a small set of analysis tools for skill counts, trends, and posting search. The LLM summarizes the returned evidence and links to sources.
+The [snapshot importer](https://github.com/hu-kun/Current_Tech_Stack_Summary/blob/demo/render/src/techstack/weekly.py) validates releases and stores each payload as PostgreSQL JSONB. The cutoff is the primary key. A repeated import leaves the existing row unchanged.
 
-Use a pretrained embedding model for retrieval. Keep embedding generation separate from DeepSeek text generation. Choose the embedding model after checking deployment hardware and measuring a small sample. Start with Docker Compose for the database and a Python environment for the app.
+The [demand calculation](https://github.com/hu-kun/Current_Tech_Stack_Summary/blob/demo/render/src/techstack/demand.py) combines up to 12 weeks of observations with eligible records from the 500-posting US study. It resolves duplicate provider identifiers or exact URLs and gives precedence to complete weekly classifications. Job families derive from titles.
 
-Suggested components include SQLAlchemy for database access, Alembic for schema changes, and Pytest for automated checks. Add a separate queue or orchestration platform only if the scheduled command becomes inadequate.
+FastAPI serves the data and Jinja renders the pages. JavaScript displays the charts and calculates recommendations in the browser. The two reports use different denominators.
 
-## Data and answers
+- **[Skill trends](https://skill-lab-demo.onrender.com/trends)** reports the share of eligible postings that mention a skill under the selected classification. Postings without tracked terms remain in the denominator. Partial and failed classifications are excluded.
+- **[Skill comparison](https://skill-lab-demo.onrender.com/compare)** scores postings with at least one tracked requirement. A proposed skill or pair adds a match when the expanded profile covers all outstanding tracked requirements. Each posting contributes at most one additional match.
 
-Keep posting observations, extracted skills, evidence passages, and embeddings linked to the same posting. Record the extraction version so results can be reproduced or refreshed.
+For example, a profile containing Python and SQL lacks two skills for a posting that also requires Spark and Airflow. Adding Spark alone does not cover the posting. Adding both technologies increases coverage by one. This calculation cannot determine eligibility for a role with alternative requirements or additional experience criteria.
 
-Normalize aliases such as RAG and retrieval augmented generation. Keep required and preferred skills separate. Leave missing fields unknown. Check model output against the source text.
+## Evaluation boundaries
 
-Rank learning suggestions using skill frequency, role relevance, and the user's stated experience. Show why each suggestion was made and link to example postings. Explain that a missing skill in a profile means it was not reported.
+The [US study](https://skill-lab-demo.onrender.com/analysis) used a frozen MiniLM encoder through ONNX Runtime. A NumPy logistic regression classifier combined context embeddings with section and phrase features. Training covered 30 postings and evaluation covered 20 separate postings. The reported metrics measure agreement with provisional AI-generated labels on detected candidates.
 
-Use retrieval to find passages for questions. Use SQL results for counts and percentages. If the available evidence is insufficient, say so and show the relevant coverage.
-
-## Milestones
-
-### 1. Collect and report
-
-Configure a few Greenhouse boards, collect postings, deduplicate, and produce a table of common skills. A repeat collection should not duplicate records. Save observations so future comparisons are possible.
-
-### 2. Extract and compare
-
-Add DeepSeek extraction with schema validation and evidence. Produce a learning report from a sample skill profile. Review a hand-labeled set of postings and record extraction errors.
-
-### 3. Search and answer
-
-Add embeddings and pgvector retrieval. Build the question handler with posting search and SQL analysis tools. Show source links in answers. Evaluate retrieval and answer support on a small set of questions.
-
-### 4. Publish the portal
-
-Add HTML pages for trends, job search, learning priorities, and questions. Make the collection schedule work in the cloud. Deploy the app and a compatible managed PostgreSQL instance. Choose a cloud provider after comparing cost and pgvector support. Connect a domain after the hosted portal works.
-
-## Evaluation
-
-- Manually label about 50 varied postings. Measure how often the extractor identifies skills and distinguishes required from preferred.
-- Prepare about 20 questions with known relevant postings. Check retrieval at the top results and whether answers are supported by their links.
-- Check trend calculations against a small hand-calculated example and check repeated imports for duplicates.
-- Record response time, collection time, model usage, and estimated API cost. Use these measurements to guide improvements.
-
-## Model training
-
-Begin with the DeepSeek API for extraction and summaries, plus a pretrained embedding model for search. Training is optional. Consider fine-tuning only if the labeled examples show a repeated problem that simpler prompts or rules do not solve. Before choosing a local model, check available GPU capacity, available memory, and runtime. Compare quality and cost against the initial approach.
-
-## Reference documentation
-
-- [Greenhouse Job Board API](https://docs.greenhouse.io/job-board.html)
-- [Lever Postings API](https://github.com/lever/postings-api)
-- [Ashby public job posting API](https://developers.ashbyhq.com/docs/public-job-posting-api)
-- [DeepSeek JSON output](https://api-docs.deepseek.com/guides/json_mode/)
-- [pgvector](https://github.com/pgvector/pgvector)
+The weekly DeepSeek process uses a different classifier and a six-country sample. Its performance requires separate validation. The [local Singapore pilot](LOCAL_DEVELOPMENT.md#historical-pilot-results) evaluated extraction and retrieval on a third dataset. Results from these studies are not interchangeable.

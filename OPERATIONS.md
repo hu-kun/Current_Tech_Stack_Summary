@@ -1,8 +1,6 @@
-# Operating instructions
+# Research portal operations
 
-This runbook covers running the portal locally, refreshing the data on a schedule,
-and deploying the app and PostgreSQL database. Live DeepSeek calls are optional and
-never part of the scheduled refresh.
+This guide covers the local research portal and optional self-hosted installations. The local `techstack refresh` command performs collection, duplicate detection and optional embedding. The [public weekly workflow](weekly/README.md) runs separately on GitHub Actions and uses DeepSeek under a weekly spending limit.
 
 ## Environment variables
 
@@ -35,10 +33,7 @@ uv run techstack ask "How many postings require Python?"
 uv run techstack serve --host 127.0.0.1 --port 8000
 ```
 
-`techstack extract` is a separate, paid step that requires `DEEPSEEK_API_KEY`; see the
-extraction section of the README. Nothing else calls DeepSeek unless `--llm` is passed to
-`ask` (the portal checkbox does the same and falls back to the evidence-based answer when no
-key is configured).
+`techstack extract` requires `DEEPSEEK_API_KEY` and incurs usage charges. See [Skill extraction](LOCAL_DEVELOPMENT.md#skill-extraction) for scope controls. The optional `ask --llm` command and the corresponding portal setting enable generated summaries. Without a key, the portal returns the evidence-based response.
 
 The local learning profile is stored at `.techstack/profile.yaml` (git-ignored):
 
@@ -64,7 +59,7 @@ time uv run techstack embed --limit 20 --dry-run           # plan
 time uv run techstack embed --limit 20                     # measure on a small sample
 ```
 
-Check available GPU capacity, available memory, and runtime before choosing a larger model.
+Check GPU capacity, memory usage, and runtime before choosing a larger model.
 Embeddings are stored per `(description_hash, passage_index, embedding_model)`, so switching
 models does not delete the previous model's vectors; run `techstack embed` with the new model
 to index descriptions for it, and pass the same model to `search`/`ask`/the portal via
@@ -88,7 +83,7 @@ To include the pretrained embedding backend in the image:
 docker build --build-arg INSTALL_EMBEDDINGS=1 -t techstack-portal .
 ```
 
-## Scheduled refresh
+## Scheduled research refresh
 
 `techstack refresh` runs, in order:
 
@@ -111,21 +106,13 @@ Container cron:
 15 6 * * * cd /srv/techstack && docker compose run --rm app techstack refresh >> /var/log/techstack-refresh.log 2>&1
 ```
 
-On a cloud scheduler, run the same image/command as a scheduled job (for example a
-platform cron job, ECS scheduled task, Cloud Run job, or GitHub Actions workflow with a
-repository secret for `TECHSTACK_DATABASE_URL`). Keep `--no-embed` if you do not want the
-job to compute embeddings.
+For a hosted research installation, schedule the same container command and supply `TECHSTACK_DATABASE_URL` through the scheduler’s secret store. The `--no-embed` option disables embedding.
 
-Paid extraction is not scheduled by default. When ready, add a separate periodic command
-such as `uv run techstack extract --limit 50` with `DEEPSEEK_API_KEY` configured, and
-monitor `extraction_failures` and usage/cost.
+The research scheduler excludes paid extraction by default. A separate `uv run techstack extract --limit 50` invocation requires an API key and its own cost controls. Monitor usage and `extraction_failures`. The public workflow’s spending limit applies only to its own requests.
 
-## Cloud deployment outline
+## Optional self-hosted research deployment
 
-Choose a cloud provider after comparing cost and pgvector support. The app is a single
-container and needs only a PostgreSQL 14+ database (use a pgvector-enabled PostgreSQL image
-or managed instance so semantic similarity runs in SQL; without pgvector the app falls back
-to Python cosine similarity over the same stored vectors).
+The research container requires PostgreSQL 14 or later. With pgvector, PostgreSQL computes semantic similarity. Otherwise, Python computes cosine similarity over the stored vectors.
 
 1. Provision managed PostgreSQL. Note the connection URL; prefer TLS (`sslmode=require`).
    The `compose.yaml` database uses `pgvector/pgvector:pg16`; on managed services enable the
@@ -159,6 +146,4 @@ to Python cosine similarity over the same stored vectors).
   repository). Rotate by updating the secret and restarting the app.
 - **Source terms:** the portal shows short excerpts from public job descriptions. Review
   each source board's terms before publishing descriptions or excerpts widely.
-- **Evaluation:** `techstack evaluate` (hand labels) and `techstack evaluate-search`
-  (retrieval and answer-citation support; `evaluation/search_questions.yaml` has pilot
-  assistant-created labels for the default sample — refine them with a human reviewer).
+- **Evaluation.** `techstack evaluate` measures extraction quality. `techstack evaluate-search` measures retrieval and citation support. Both pilot reference sets contain AI-generated labels that require independent review.
