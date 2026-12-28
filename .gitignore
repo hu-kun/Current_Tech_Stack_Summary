@@ -9,3 +9,11 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+
+# Local collaboration files
+/AGENTS.md
+/AI_DEV_PROMPTS.md
+/CLAUDE.md
+/STATUS.md
+/.claude/
+/.codex/
