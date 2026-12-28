@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import asyncio
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
 from urllib.parse import parse_qsl
@@ -211,12 +212,9 @@ def _assert_public_demo_database(session: Any) -> None:
 
 
 PORTAL_NOTES = [
-    "Counts describe the postings collected by this service, not every job in the market.",
-    "Trend periods use the first date this service observed a posting; collection "
-    "history begins when the service started observing boards.",
-    "A skill missing from a profile or a posting means it was not reported; it does "
-    "not mean the person lacks it or the posting does not mention it.",
-    "Check each employer’s posting for current requirements and availability.",
+    "These counts describe the selected postings. They may differ from the wider job market.",
+    "Study trends use the date Skill Lab first found each posting.",
+    "Missing skill labels can reflect incomplete information. Check the employer’s listing for current requirements and availability.",
 ]
 
 
@@ -625,6 +623,7 @@ def create_app(
             "filters": filters,
             "filter_form": filter_form,
             "notes": PORTAL_NOTES,
+            "copyright_year": datetime.now(timezone.utc).year,
             "release": release,
             "recent_enabled": facts_mode,
             "synthetic": False,

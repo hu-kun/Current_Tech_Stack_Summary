@@ -1,13 +1,12 @@
 {% extends "base.html" %}
 {% from "_macros.html" import filter_fields, skill_table, sample_summary %}
-{% block title %}Trends · Tech Stack Summary{% endblock %}
+{% block title %}Trends · Skill Lab{% endblock %}
 {% block content %}
 {% if recent_enabled %}<p><a href="/analysis">See AI results for 500 US jobs</a> · <a href="/weekly">Track weekly openings in six countries</a></p>{% endif %}
-<h1>Skill trends by first-observed period</h1>
+<h1>Skills by observation period</h1>
 <p class="muted">
-  Trend periods count postings by <code>first_observed_at</code> (when this service first saw them),
-  not by source publication dates. Collection history begins when the service started observing boards.
-  Shares divide by all comparable postings in the period, including postings without an extraction.
+  Each posting appears in the period when Skill Lab first found it. The percentages include
+  postings without skill labels. {% if release %}<a href="/trends">View trends by posting date</a> in the combined sample.{% endif %}
 </p>
 
 <form class="panel filters" method="get" action="/trends">
@@ -29,15 +28,15 @@
 
 <h2>Periods</h2>
 {% if not report.trend.periods %}
-<p class="muted">No postings in scope.</p>
+<p class="muted">No postings match these filters.</p>
 {% endif %}
 {% for period_item in report.trend.periods %}
 <div class="panel">
   <h3>{{ period_item.period }}</h3>
   <p class="small muted">
-    {{ period_item.postings }} comparable postings; {{ period_item.extracted_postings }} extracted;
-    {{ period_item.missing_extractions }} missing; board fetches ok={{ period_item.successful_board_fetches }},
-    failed={{ period_item.failed_board_fetches }}.
+    {{ period_item.postings }} unique postings · {{ period_item.extracted_postings }} analyzed ·
+    {{ period_item.missing_extractions }} without labels · boards checked successfully {{ period_item.successful_board_fetches }},
+    failed checks {{ period_item.failed_board_fetches }}.
     {% if period_item.collection_failures %}<span class="badge warn">collection failures: {{ period_item.collection_failures }}</span>{% endif %}
     {% if period_item.sparse_coverage %}<span class="badge warn">sparse coverage</span>{% endif %}
   </p>
@@ -50,18 +49,18 @@
 <div class="panel">
   <h3>{{ group.name }}</h3>
   <p class="small muted">
-    {{ group.postings }} comparable postings; {{ group.extracted_postings }} extracted; {{ group.missing_extractions }} missing.
+    {{ group.postings }} unique postings · {{ group.extracted_postings }} analyzed · {{ group.missing_extractions }} missing.
   </p>
   {{ skill_table(group.skills) }}
 </div>
 {% endfor %}
 
-<h2>Breakdown by extracted role</h2>
+<h2>Breakdown by role</h2>
 {% for group in report.breakdowns.by_role %}
 <div class="panel">
   <h3>{{ group.name }}</h3>
   <p class="small muted">
-    {{ group.postings }} comparable postings; {{ group.extracted_postings }} extracted; {{ group.missing_extractions }} missing.
+    {{ group.postings }} unique postings · {{ group.extracted_postings }} analyzed · {{ group.missing_extractions }} missing.
   </p>
   {{ skill_table(group.skills) }}
 </div>

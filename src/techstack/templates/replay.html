@@ -1,11 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Replay · Skill Lab · Tech Stack Summary{% endblock %}
+{% block title %}Replay · Skill Lab{% endblock %}
 {% block content %}
-<h1>Extractor replay and disagreement drilldown</h1>
+<h1>Where do the models disagree?</h1>
 <div class="warn" id="replay-provenance" role="status">
-  <strong>Synthetic fixture diagnostic.</strong> {{ report.provenance }}
-  Review status: <code>{{ report.review_status }}</code>. This is not human-labeled
-  ground truth and not evidence of a live model improvement.
+  <strong>Test with fictional postings.</strong> {{ report.provenance }}
+  Review status: <code>{{ report.review_status }}</code>. Human reviewers have not verified these test labels. The results apply only to this exercise.
 </div>
 <p class="small muted">
   {{ report.assistant_assisted_pilot_note }}
@@ -19,7 +18,7 @@
 </p>
 
 <section class="panel" id="replay-versions">
-  <h2>Coverage across the full sample and paired metrics</h2>
+  <h2>Model coverage and accuracy on shared examples</h2>
   <div class="table-wrap">
     <table>
       <thead>
@@ -75,14 +74,14 @@
 
 {% if report.candidate_gate %}
 <section class="panel" id="replay-gate">
-  <h2>Decision guardrail (fixture only)</h2>
+  <h2>Model selection test</h2>
   <p class="small">{{ report.candidate_gate.note }}</p>
   <ul>
     {% for comparison in report.candidate_gate.comparisons %}
     <li>
       <strong>{{ comparison.candidate }}</strong> vs
       <strong>{{ comparison.baseline }}</strong>:
-      {% if comparison.passes_fixture_gate %}passes fixture gate{% else %}do not prefer on this fixture{% endif %}
+      {% if comparison.passes_fixture_gate %}passes this test{% else %}does not pass this test{% endif %}
       <span class="small muted">
         ({{ comparison.checks }})
       </span>
@@ -94,14 +93,14 @@
 
 {% if report.drilldown %}
 <section class="panel" id="replay-drilldown">
-  <h2>Disagreement drilldown: #{{ report.drilldown.posting_id }} {{ report.drilldown.title }}</h2>
+  <h2>Compare predictions for posting #{{ report.drilldown.posting_id }} {{ report.drilldown.title }}</h2>
   <p class="small">
     {{ report.drilldown.company }} · {{ report.drilldown.location or 'location not stated' }} ·
     {% if report.drilldown.url and "example.test" not in report.drilldown.url %}<a href="{{ report.drilldown.url }}" rel="noopener noreferrer" target="_blank">{{ report.drilldown.url }}</a>{% else %}Synthetic example{% endif %}
   </p>
   <blockquote>{{ report.drilldown.description }}</blockquote>
   <p class="small">
-    <strong>Frozen label required groups:</strong>
+    <strong>Required groups in the reference labels</strong>
     {% for group in report.drilldown.labels.required_groups %}
     {{ group | join(' OR ') }}{% if not loop.last %}; {% endif %}
     {% endfor %}
@@ -157,14 +156,12 @@
 </section>
 
 <section class="panel" id="blind-review-workflow">
-  <h2>Blind review workflow</h2>
+  <h2>Review without seeing model predictions</h2>
   <p class="small">
-    Open the prediction-free
-    <a href="/replay/blind-review">blind review worksheet</a>, or write a local packet:
+    <a href="/replay/blind-review">Open the worksheet without model predictions</a>.
+    The public worksheet is read-only. To create an editable local copy, run
     <code>uv run techstack replay --blind-output .techstack/replay_blind_review.md</code>.
-    Review is local and read-only on this public page; no anonymous public write
-    endpoint is enabled and no review is invented automatically.
   </p>
-  <p class="small muted">Labels provenance: {{ report.labels_provenance }}</p>
+  <p class="small muted">Source of the labels {{ report.labels_provenance }}</p>
 </section>
 {% endblock %}

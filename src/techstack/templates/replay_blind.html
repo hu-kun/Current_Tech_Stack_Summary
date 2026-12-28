@@ -1,17 +1,16 @@
 {% extends "base.html" %}
-{% block title %}Blind review · Replay · Tech Stack Summary{% endblock %}
+{% block title %}Blind review · Replay · Skill Lab{% endblock %}
 {% block content %}
-<h1>Blind replay review worksheet</h1>
+<h1>Independent review worksheet</h1>
 <div class="warn" role="status">
   <strong>No model predictions are shown here.</strong>
-  Read the posting text and fill the blank fields yourself. This synthetic
-  fixture ({{ review_status }}) is not human-labeled ground truth.
+  Copy this worksheet before recording your answers. This exercise uses fictional jobs. Review status {{ review_status }}.
 </div>
 <p class="small muted">{{ provenance }}</p>
 <p class="small">
   <a href="/replay">Back to replay</a> ·
-  Instructions: label explicit required skills under <code>required_skills</code>,
-  preferences/plus/bonus wording under <code>preferred_skills</code>, and record
+  Record required skills under <code>required_skills</code>,
+  optional skills under <code>preferred_skills</code>, and record
   evidence or ambiguity in <code>notes</code>. If a skill is in both lists, keep
   it under <code>required_skills</code>.
 </p>

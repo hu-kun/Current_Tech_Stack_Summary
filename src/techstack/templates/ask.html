@@ -1,20 +1,19 @@
 {% extends "base.html" %}
 {% from "_macros.html" import filter_fields %}
-{% block title %}Ask · Tech Stack Summary{% endblock %}
+{% block title %}Ask · Skill Lab{% endblock %}
 {% block content %}
-<h1>Ask about the collected postings</h1>
+<h1>Ask about the study</h1>
 <p class="muted">
-  Questions are routed to skill counts (SQL-backed), first-observed-period trends, and posting
-  retrieval. Answers use the computed evidence and link to sources; when the evidence is
-  insufficient, the answer says so and shows coverage. Without the optional LLM summary, the
-  answer is built directly from the tool output and no model is called.
+  Ask which skills appear most often or search for postings that mention a topic.
+  Answers use the selected sample and link to the supporting jobs.
+  {% if release %}For recommendations across countries, <a href="/compare">build a learning plan</a>.{% endif %}
 </p>
 
 <form class="panel filters" method="post" action="/ask">
   <label>Question
     <input type="text" name="q" value="{{ q }}" size="52" placeholder="e.g. How many postings require Python?">
   </label>
-  <label>Postings retrieved
+  <label>Maximum results
     <input type="number" name="limit" min="1" max="20" value="{{ limit }}">
   </label>
   {{ filter_fields(filter_form) }}
@@ -41,11 +40,11 @@
   <div class="stats">
     <div class="stat">
       <div class="value">{{ result.coverage.denominator_postings }}</div>
-      <div class="label">Comparable postings (denominator)</div>
+      <div class="label">Unique postings</div>
     </div>
     <div class="stat">
       <div class="value">{{ result.coverage.extracted_postings }} / {{ result.coverage.denominator_postings }}</div>
-      <div class="label">Extracted postings ({{ result.coverage.missing_extractions }} missing)</div>
+      <div class="label">Postings analyzed ({{ result.coverage.missing_extractions }} missing)</div>
     </div>
     <div class="stat">
       <div class="value">{{ result.coverage.trend_periods }}</div>
@@ -53,7 +52,7 @@
     </div>
     <div class="stat">
       <div class="value">{{ result.coverage.embedded_descriptions_in_scope }}</div>
-      <div class="label">Descriptions embedded in scope</div>
+      <div class="label">Descriptions indexed for semantic search</div>
     </div>
   </div>
 
@@ -71,7 +70,7 @@
   <p class="muted">No source postings were retrieved for this question.</p>
   {% endif %}
 
-  <h2>Retrieved evidence</h2>
+  <h2>Relevant excerpts</h2>
   {% if result.evidence.postings %}
     {% for row in result.evidence.postings %}
     <article class="result">
@@ -95,7 +94,7 @@
   {% endif %}
 
   {% if result.notes %}
-  <h2>Notes and coverage caveats</h2>
+  <h2>Data limitations</h2>
   <ul class="small muted">
     {% for note in result.notes %}<li>{{ note }}</li>{% endfor %}
   </ul>

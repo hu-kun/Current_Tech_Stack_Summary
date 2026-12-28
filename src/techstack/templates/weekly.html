@@ -2,11 +2,11 @@
 {% block title %}Weekly tech jobs · Skill Lab{% endblock %}
 {% block content %}
 <h1>Weekly tech jobs across six countries</h1>
-<p><a id="trendlink" href="/trends?week=latest">Explore skill demand</a> · <a id="comparelink" href="/compare?week=latest">Compare two skills</a></p>
-<p>Sunday at 06:00 Beijing time · Previous seven days · Up to 300 jobs</p>
+<p><a id="trendlink" href="/trends?week=latest">Explore skill demand</a> · <a id="comparelink" href="/compare?week=latest&amp;panel=demand">Compare skill demand</a></p>
+<p>Updated Sundays at 06:00 Beijing time · Up to 300 postings from the previous seven days</p>
 {% if snapshot %}
-<p>Week ending {{ snapshot.end[:10] }} at 22:00 UTC · {{ snapshot.jobs|length }} postings · {{ snapshot.model }} · {{ snapshot.failed_boards }} unavailable boards · <a href="/api/weekly">JSON</a></p>
-{% if snapshot.jobs|length < 300 %}<p class="warn">Some countries fell short of their quotas. We kept the seven-day cutoff and left those places unfilled.</p>{% endif %}
+<p>Collection cutoff {{ snapshot.end[:10] }} at 22:00 UTC · {{ snapshot.jobs|length }} postings · {{ snapshot.model }} · {{ snapshot.failed_boards }} unavailable boards · <a href="/api/weekly">JSON</a></p>
+{% if snapshot.jobs|length < 300 %}<p class="warn">Some countries had fewer eligible postings than their weekly targets. We kept the seven-day window.</p>{% endif %}
 {% else %}
 <p class="notice">{% if status == "loading" %}Checking the archive. <a href="/weekly">Refresh this page</a> in a moment.{% elif status == "pending" %}Waiting for the first scheduled snapshot.{% else %}The archive is temporarily unavailable. We will retry automatically.{% endif %} <a href="/analysis">Explore the 500-job US study</a>.</p>
 {% endif %}
@@ -17,7 +17,7 @@
 {% if snapshot %}
 <div class="panel"><label>Country<select id="place"><option value="">All countries</option>{% for code,country in countries.items() %}<option value="{{ code }}">{{ country }}</option>{% endfor %}</select></label>
 <label>Title, company, location or skill<input type="text" id="query" autocomplete="off"></label><strong id="total" aria-live="polite"></strong></div>
-<p class="small muted">DeepSeek labels mentions in selected excerpts. “Partial” means the text limit was reached. A tool may be one of several alternatives. Check the employer’s requirements.</p>
+<p class="small muted">DeepSeek labels mentions in selected excerpts. A partial result means only part of the posting was analyzed. A tool may be one of several alternatives. Check the employer’s requirements.</p>
 {% for job in snapshot.jobs %}
 <article class="panel" style="overflow-wrap:anywhere" data-place="{{ job.country }}">
 <h3><a href="{{ job.url }}" target="_blank" rel="noopener noreferrer">{{ job.title }} ↗</a></h3>
@@ -29,7 +29,7 @@
 const place=document.getElementById("place"), query=document.getElementById("query");
 function applyFilters(){
   for(const [id, path] of [["trendlink","/trends"],["comparelink","/compare"]]) {
-    document.getElementById(id).href=path+"?week=latest"+(place.value?"&country="+place.value:"");
+    document.getElementById(id).href=path+"?week=latest"+(id==="comparelink"?"&panel=demand":"")+(place.value?"&country="+place.value:"");
   }
   let count=0;
   for (const el of document.querySelectorAll("article[data-place]")){

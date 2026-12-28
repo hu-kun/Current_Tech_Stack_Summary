@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% from "_macros.html" import filter_fields, skill_table, sample_summary %}
-{% block title %}Skill Lab · Compare engineering skills{% endblock %}
+{% block title %}Study overview · Skill Lab{% endblock %}
 {% block content %}
 {% if recent_enabled %}<p><a href="/analysis">See AI results for 500 US jobs</a> · <a href="/weekly">Track weekly openings in six countries</a> · <a href="/trends">Weekly skill trends</a></p>{% endif %}
 <section class="panel" style="padding:clamp(18px,4vw,40px);background:var(--surface)">
-  <h1 style="font-size:clamp(1.65rem,4vw,2.5rem);letter-spacing:-.035em">Which skills would open up more roles?</h1>
+  <h1 style="font-size:clamp(1.65rem,4vw,2.5rem);letter-spacing:-.035em">Which requirements could you cover?</h1>
   {% if release %}
   <p style="max-width:66ch">Try adding CI/CD and retrieval-augmented generation (RAG) to an example engineering profile. See which skill gaps close at Discord and Figma.</p>
   <form method="post" action="/compare#comparison-results" class="filters" style="align-items:center;margin-top:18px">
@@ -45,11 +45,11 @@
 <div class="stats">
   <div class="stat">
     <div class="value">{{ report.sample.deduplicated_postings_total }}</div>
-    <div class="label">Comparable postings (denominator after duplicate groups)</div>
+    <div class="label">Unique postings</div>
   </div>
   <div class="stat">
     <div class="value">{{ report.sample.extracted_postings }} / {{ report.denominator.postings }}</div>
-    <div class="label">Extraction coverage ({{ report.sample.missing_extractions }} missing)</div>
+    <div class="label">Postings analyzed ({{ report.sample.missing_extractions }} missing)</div>
   </div>
   <div class="stat">
     {% if release %}
@@ -62,7 +62,7 @@
   </div>
   <div class="stat">
     <div class="value">{{ report.sample.observation_period.first_observed_at | date10 }}</div>
-    <div class="label">Observation period starts (to {{ report.sample.observation_period.last_observed_at | date10 }})</div>
+    <div class="label">First observation · Last observed {{ report.sample.observation_period.last_observed_at | date10 }}</div>
   </div>
 </div>
 
@@ -85,7 +85,7 @@
 {{ sample_summary(report) }}
 {{ skill_table(report.skills) }}
 
-<h2>Trend by first-observed {{ report.trend.period }}</h2>
+<h2>Postings by {{ report.trend.period }}</h2>
 {% if report.trend.periods %}
 <div class="table-wrap">
 <table>
@@ -115,7 +115,7 @@
   </tbody>
 </table>
 </div>
-<p class="small muted">See <a href="/trends{% if recent_enabled %}?mode=study{% endif %}">Trends</a> for per-period skill shares and role/location breakdowns.</p>
+<p class="small muted">See <a href="/trends{% if recent_enabled %}?mode=study{% endif %}">Trends</a> for skill shares by period, role and location.</p>
 {% else %}
 <p class="muted">No trend periods yet.</p>
 {% endif %}
@@ -138,7 +138,7 @@
 </div>
 <div class="table-wrap" style="margin-top:12px">
 <table>
-  <thead><tr><th>Extracted role</th><th class="num">Postings</th><th class="num">Extracted</th><th class="num">Missing</th></tr></thead>
+  <thead><tr><th>Job type</th><th class="num">Postings</th><th class="num">Extracted</th><th class="num">Missing</th></tr></thead>
   <tbody>
     {% for group in report.breakdowns.by_role %}
     <tr>
@@ -154,7 +154,7 @@
 
 <p style="margin-top:22px">
   <a href="/jobs">Search postings</a> ·
-  <a href="/learning">Compare your skills</a> ·
+  <a href="/learning">Get study recommendations</a> ·
   <a href="/ask">Ask a question</a> ·
   <a href="/sample">Sample report</a>
 </p>

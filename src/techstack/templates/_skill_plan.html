@@ -1,0 +1,57 @@
+<section id="plan" aria-label="Learning plan">
+  <div class="plan-grid">
+    <section id="profile" class="sheet">
+      <div class="row">
+        <h2>Your current skills <small id="known-count"></small></h2>
+        <button type="button" class="plain" id="clear-profile">Clear all</button>
+      </div>
+      <p>Select skills below or paste a list separated by commas.</p>
+      <div class="entry">
+        <input id="skill-input" type="text" autocomplete="off" spellcheck="false" placeholder="Python, SQL, Airflow" aria-label="Add skills" aria-describedby="skill-status">
+        <button type="button" id="add-skills">Add</button>
+      </div>
+      <p id="skill-status" role="status"></p>
+      <div id="known" aria-label="Selected skills"></div>
+      <div class="row pool-label"><strong>Available skills <small id="available-count"></small></strong><button type="button" class="plain" id="example">Add Python + SQL</button></div>
+      <div id="choices" aria-label="Add a tracked skill"></div>
+      <p class="fine-print">Your list stays in this tab while you change filters. Reloading clears it.</p>
+    </section>
+    <section class="sheet" id="suggestions">
+      <div class="row">
+        <h2>Recommended skills</h2>
+        <div class="switch" role="group" aria-label="Number of skills to learn">
+          <button type="button" data-size="1">One skill</button>
+          <button type="button" data-size="2">Two skills</button>
+        </div>
+      </div>
+      <p id="plan-intro"></p>
+      <div id="outcome" aria-live="polite"></div>
+      <div id="options" aria-label="Learning options"></div>
+      <p class="fine-print" id="plan-hint"></p>
+    </section>
+  </div>
+  <div class="explanation">
+    <p id="plan-base"></p>
+    <details>
+      <summary>How we count matches</summary>
+      <p>We compare your list with the skills labeled required in each posting. A match means your list covers every one of those skills. We track 39 technologies and exclude postings without a tracked requirement. Preferred skills never count as requirements.</p>
+      <p>Employers sometimes accept alternatives. For example, if both Python and Java are labeled required, we count both even when the listing accepts either. The labels can also miss requirements. Check the employer’s listing for experience, education, work authorization and other requirements.</p>
+      <p>We rank each option by how many additional postings it covers. Ties go to options that close more individual skill gaps across the sample, then to alphabetical order. A pair must cover more postings than either skill alone. Each posting counts once per option.</p>
+    </details>
+  </div>
+  <section id="plan-evidence">
+    <div class="row">
+      <h2 id="evidence-title">Job postings</h2>
+      <div class="switch" role="group" aria-label="Postings to show">
+        <button type="button" data-evidence="new">New matches</button>
+        <button type="button" data-evidence="base">Current matches</button>
+      </div>
+    </div>
+    <p id="evidence-note"></p>
+    <div class="sheet jobsheet">
+      <div class="jobline hdr"><span>Role &amp; company</span><span>Location</span><span>Required skills</span><span>Posted</span></div>
+      <div id="plan-list"></div>
+      <button type="button" id="plan-more">Show more jobs</button>
+    </div>
+  </section>
+</section>

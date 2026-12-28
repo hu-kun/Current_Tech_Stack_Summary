@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Tech Stack Summary{% endblock %}</title>
+  <title>{% block title %}Skill Lab{% endblock %}</title>
   <style>
     :root {
       --bg: #f8f9fa;
@@ -169,8 +169,8 @@
       <details><summary>How to read these results</summary>
         <p>We selected eight data engineering and eight AI engineering postings across experience levels.
         An AI assistant labeled selected technical qualifications. The summaries omit parts of each job description.
-        Counts include skills listed as alternatives. Compare accepts any one option in each group.
-        Coverage measures these skills only. Check the employer’s listing for experience, eligibility and other requirements.</p>
+        Counts include skills listed as alternatives. The study simulator accepts any one option in each group.
+        The study scores only the listed skills. Check the employer’s listing for experience, eligibility and other requirements.</p>
         <p>This small, balanced sample cannot establish market-wide demand or changes over time.
         The replay exercise uses separate fictional examples.</p>
       </details>
@@ -184,6 +184,7 @@
       <ul>
         {% for note in notes %}<li>{{ note }}</li>{% endfor %}
       </ul></details>
+      <p style="margin:14px 0 0">© {{ copyright_year }} Kun Hu · Skill Lab</p>
     </div>
   </footer>
 </body>

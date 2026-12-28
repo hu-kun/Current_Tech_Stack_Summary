@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% block title %}AI extraction · Skill Lab{% endblock %}
+{% block title %}Model evaluation · Skill Lab{% endblock %}
 {% block content %}
 {% set ev = data.evaluation %}
-<h1>Which tools do employers ask for?</h1>
-<p>500 US tech postings · {{ day }} · <a href="/recent?day={{ day }}">Inspect jobs and source lines</a> · <a href="/api/analysis">Download results as JSON</a></p>
+<h1>How accurately does the model identify required skills?</h1>
+<p>500 US tech postings · {{ day }} · <a href="/recent?day={{ day }}">View postings and line references</a> · <a href="/api/analysis">Download results as JSON</a></p>
 <div class="stats">
 {% for number, label in [(data.mentions,"Mentions evaluated"),(covered,"Jobs with a tracked tool"),(required,"Jobs with a predicted requirement"),(500-covered,"Jobs without a tracked tool")] %}
 <div class="stat"><div class="value">{{ number }}</div><div class="label">{{ label }}</div></div>{% endfor %}
 </div>
 <p class="small muted">The model classifies 39 technologies in context. A job can name a required tool as one of several choices. These counts describe this sample only.</p>
 <section class="panel">
-<h2 style="margin-top:0">How well did it identify requirements?</h2>
+<h2 style="margin-top:0">Results on the evaluation sample</h2>
 <p>We trained on {{ ev.splits.train }} jobs and evaluated on {{ ev.splits.test }} jobs from different employers. The reference labels cover {{ ev.test_mentions }} candidate mentions and were assigned by an AI assistant before inference. They await independent human review.</p>
 <div class="table-wrap"><table><thead><tr><th>Method</th><th>Correct / predicted</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody>
 {% for label, metrics in [("Count every keyword as required",ev.baseline),("MiniLM context classifier",ev.by_kind.required)] %}
@@ -19,7 +19,7 @@
 </tbody></table></div>
 <p class="small" style="margin-top:12px">The held-out labels contain {{ ev.by_kind.required.actual }} required job–tool pairs. Missing tools outside the candidate list are unmeasured. A common error was treating an example as required, which happened for {{ ev.confusion.example.required }} of {{ ev.confusion.example.values()|sum }} example mentions.</p>
 <details><summary>Model and evaluation details</summary>
-<p class="small">An offline MiniLM encoder represents the wording around each match. A logistic regression classifier combines embeddings, section headings and nearby cues. Low-confidence results are marked uncertain. “Other” includes company names and unrelated uses. These provisional labels came from the same assistant that built the pipeline.</p>
+<p class="small">An offline MiniLM encoder represents the wording around each match. A logistic regression classifier combines embeddings, section headings and nearby cues. Low-confidence results are marked uncertain. “Other” includes company names and unrelated uses. The AI assistant that built the pipeline also assigned the provisional reference labels.</p>
 <div class="table-wrap"><table><thead><tr><th>Reference ↓ / Prediction →</th>{% for k in ev.confusion.required %}<th>{{ k }}</th>{% endfor %}</tr></thead>
 <tbody>{% for k, row in ev.confusion.items() %}<tr><th>{{ k }}</th>{% for v in row.values() %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
 </details></section>

@@ -123,7 +123,7 @@ function insights(){
   }).filter(x=>x.total).sort((a,b)=>b.total-a.total);
   for(const el of document.querySelectorAll('[data-group]'))el.setAttribute('aria-pressed',String(el.dataset.group===grouping));
   $('break-title').textContent='Demand by '+(grouping==='country'?'country':'job type');
-  $('break-note').textContent='Share listing '+title+' in each group, largest samples first.';
+  $('break-note').textContent='Share of postings that list '+title+', starting with the largest groups.';
   function bar(target,label,count,total,fn){
     const row=make('button',undefined,'bar');
     row.type='button';const track=make('span'),fill=make('i');
@@ -142,10 +142,10 @@ function insights(){
     .map(r=>({skill:r.skill,count:used.filter(j=>j.skills.includes(r.skill)).length}))
     .filter(r=>r.count).sort((a,b)=>b.count-a.count).slice(0,6);
   $('related-title').textContent='Often paired with '+title;
-  $('related-note').textContent=used.length+' jobs list '+title+'. Select a skill to compare it with '+a+'.';
+  $('related-note').textContent=used.length+(used.length===1?' job lists ':' jobs list ')+title+'. Select a skill to compare it with '+a+'.';
   for(const item of others)bar(related,item.skill,item.count,used.length,()=>{
     const params=new URLSearchParams(location.search);
-    params.set('skill',a);params.set('against',item.skill);
+    params.set('panel','demand');params.set('skill',a);params.set('against',item.skill);
     location.assign('/compare?'+params);
   });
   if(!others.length)related.append(make('p','No additional skills in these postings.'));
@@ -166,7 +166,7 @@ function summary(){
   const both=report.jobs.filter(j=>j.skills.includes(a)&&j.skills.includes(b)).length;
   const either=value(current,a)+value(current,b)-both;
   const panel=$('distribution'),stack=make('div',undefined,'stack');
-  panel.replaceChildren(make('div',pct(both,total),'number'),make('p',both+' jobs list both skills'),stack);
+  panel.replaceChildren(make('div',pct(both,total),'number'),make('p',both+(both===1?' job lists both skills':' jobs list both skills')),stack);
   const parts=[[a+' only',value(current,a)-both,'one','a'],['Both skills',both,'mix','both'],[b+' only',value(current,b)-both,'two','b']];
   for(const [label,count,cls,mode] of parts){
     if(count){
@@ -174,7 +174,7 @@ function summary(){
       chunk.style.flex=String(count);chunk.title=label+' · '+count+' of '+either+' jobs';stack.append(chunk);
     }
     const button=make('button');
-    button.append(make('i',undefined,'dot '+cls),label,make('b',count+' jobs'),make('span','↘'));
+    button.append(make('i',undefined,'dot '+cls),label,make('b',count+(count===1?' job':' jobs')),make('span','↘'));
     button.onclick=()=>{$('job-search').value='';$('overlap').value=mode;filterJobs();$('matches').scrollIntoView();$('overlap').focus({preventScroll:true})};
     panel.append(button);
   }
@@ -201,29 +201,22 @@ for(const opt of Array.from($('week').options).slice(2))opt.textContent=dateText
     $('matches-title').replaceChildren(explorer?'Postings ':'Matching jobs ',make('small',jobs.length));
     const list=$('matches-list');list.replaceChildren();
     if(!jobs.length)list.append(make('p','No matching jobs. Try a different skill or filter.'));
-    for(const j of jobs.slice(0,limit)){
+    for(const j of jobs.slice(0,limit))list.append(listing(j,j.skills,s=>s===a?'selected':compare&&s===b?'alternate':''));
+    $('more').hidden=jobs.length<=limit;
+  }
+  function listing(j,labels,style){
       const box=make('article',undefined,'listing jobline'), role=make('div');
       const link=make('a',j.title);
       link.href=j.url;link.rel='noopener noreferrer';link.target='_blank';
       const arrow=draw(link,'svg',{width:14,height:14,viewBox:'0 0 24 24','aria-hidden':true});
       draw(arrow,'path',{d:'M6 18 18 6M7 6h11v11',stroke:'currentColor',fill:'none','stroke-width':2});
-      role.append(link,j.company,make('small',' · '+j.model));
+      role.append(link,j.company,make('small',' · Skills labeled by '+j.model));
       const tags=make('div',undefined,'tags');
-      for(const s of j.skills)tags.append(make('span',s,s===a?'selected':compare&&s===b?'alternate':''));
+      for(const s of labels)tags.append(make('span',s,style(s)));
       const date=make('time',dateText(j.date.slice(0,10)));date.dateTime=j.date;date.title=j.date;
       box.append(role,make('div',j.location),tags,date);
-      list.append(box);
+      return box;
     }
-    $('more').hidden=jobs.length<=limit;
-  }
-  function calculate(){
-    if(!$('profile'))return;
-    const have=new Set(Array.from(document.querySelectorAll('#profile input:checked'),e=>e.value));
-    const base=report.jobs.filter(j=>j.required.length);
-    const covered=(...extra)=>base.filter(j=>j.required.every(s=>have.has(s)||extra.includes(s))).length;
-    const n=covered();
-    $('gain').textContent=base.length ? 'You cover '+n+' of '+base.length+' jobs. Adding '+a+' covers '+covered(a)+', adding '+b+' covers '+covered(b)+', and adding both covers '+covered(a,b)+' (+'+(covered(a,b)-n)+')':'No jobs have tracked requirements in this filter.';
-  }
   function update(event){
     if(other.value===focus.value){
       const change=event?.target===other?focus:other;
@@ -241,7 +234,7 @@ for(const opt of Array.from($('week').options).slice(2))opt.textContent=dateText
     }
     for(const button of document.querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',String(button.dataset.view===$('view').value));
     summary();insights();
-    $('time-note').textContent=weekly?'Share by week ending Sunday · Job counts below dates':'Share by posting day · 06:00 Beijing cutoff';
+    $('time-note').textContent=weekly?'Share of postings by week · Weeks end on Sunday':'Share by posting date · Days end at 06:00 Beijing time';
     plot();
     if(!compare){
       $('spark-label').textContent=weekly?'Weekly':'Daily';
@@ -255,11 +248,18 @@ for(const opt of Array.from($('week').options).slice(2))opt.textContent=dateText
     if(event?.target===$('view')) state.view=$('view').value;
     if(state.view) q.set('view',state.view);
     for(const [name,v] of [...q]) if(!v)q.delete(name);
+    q.delete('panel');
     for(const link of document.querySelectorAll('nav a,#cross,.all-jobs')){
-      if(['/trends','/compare','/openings'].includes(link.pathname))link.search=q.toString();
+      if(['/trends','/compare','/openings'].includes(link.pathname)){
+        const dest=new URLSearchParams(q);
+        if(link.pathname==='/compare')dest.set('panel','plan');
+        link.search=dest.toString();
+      }
     }
+    if(compare)q.set('panel',planning?'plan':'demand');
+    if(planning)for(const key of ['skill','against','view','metric'])q.delete(key);
     history.replaceState(null,'',location.pathname+'?'+q+location.hash);
-    filterJobs();calculate();
+    filterJobs();
   }
   $('job-search').oninput=filterJobs;
   $('more').onclick=()=>{limit+=20;renderJobs()};
@@ -270,11 +270,6 @@ for(const opt of Array.from($('week').options).slice(2))opt.textContent=dateText
   $('view').value=state.view||(report.weeks.filter(p=>p.total).length>1?'weekly':'daily');
   for(const control of [focus,other,$('view')])control.addEventListener('change',update);
   $('overlap')?.addEventListener('change',filterJobs);
-  $('profile')?.addEventListener('change',calculate);
-  $('clear-profile')?.addEventListener('click',()=>{
-    for(const c of document.querySelectorAll('#profile input'))c.checked=false;
-    calculate();
-  });
   for(const row of document.querySelectorAll('.pick'))row.onclick=()=>{
     focus.value=row.dataset.skill;update();focus.focus({preventScroll:true});if(innerWidth<=880)$('history').scrollIntoView({block:'start'});
   };
@@ -283,5 +278,55 @@ for(const opt of Array.from($('week').options).slice(2))opt.textContent=dateText
     for(const row of document.querySelectorAll('.pick'))row.hidden=!row.dataset.skill.toLowerCase().includes(term);
     $('search-empty').hidden=!!document.querySelector('.pick:not([hidden])');
   });
+  {% if compare %}
+  {% include "_skill_ui.html" %}
+  {% endif %}
+  let planning=compare && state.panel!=='demand';
+  function showPanel(){
+    $('plan').hidden=!planning;
+    $('analysis-panel').hidden=planning;
+    $('metric').closest('label').hidden=planning;
+    $('metric').disabled=planning;
+    $('page-heading').textContent=planning?'What should I learn next?':'Compare skill demand';
+    for(const btn of document.querySelectorAll('[data-panel]'))btn.setAttribute('aria-pressed',String((btn.dataset.panel==='plan')===planning));
+  }
+  // Refresh only the public data and associated controls. The profile lives in this closure.
+  async function refreshFilters(reset=false){
+    if(loading)return;
+    loading=true;
+    const form=$('scope'), prior=document.activeElement.id;
+    const query=new URLSearchParams(reset?{}:new FormData(form));
+    query.set('panel',planning?'plan':'demand');
+    const target='/compare?'+query;
+    $('refresh-status').textContent='Updating postings…';
+    for(const control of form.elements)control.disabled=true;
+    try{
+      const response=await fetch(target,{signal:AbortSignal.timeout(30000)});
+      if(!response.ok)throw Error();
+      const next=new DOMParser().parseFromString(await response.text(),'text/html');
+      const payload=JSON.parse(next.getElementById('market-data').textContent);
+      if(!payload.compare||!payload.report)throw Error();
+      observer?.disconnect();
+      document.querySelector('.market').replaceWith(next.querySelector('.market'));
+      $('market-data').textContent=next.getElementById('market-data').textContent;
+      mount(payload);
+      if(prior)$(prior)?.focus({preventScroll:true});
+    }catch{
+      for(const control of form.elements)control.disabled=false;
+      for(const name of ['country','job_type','metric','week'])$(name).value=state[name]||'';
+      showPanel();
+      $('refresh-status').textContent='Could not update the filters. Previous results are still shown. Please try again.';
+    }finally{loading=false}
+  }
+  if(compare){
+    showPanel();
+    setupPlan();
+    for(const btn of document.querySelectorAll('[data-panel]'))btn.onclick=()=>{
+      if(loading)return;
+      planning=btn.dataset.panel==='plan';showPanel();update();
+    };
+    $('scope').onsubmit=e=>{e.preventDefault();refreshFilters()};
+    $('scope').querySelector('.reset').onclick=e=>{e.preventDefault();refreshFilters(true)};
+  }
   update();
-  new ResizeObserver(plot).observe($('chart'));
+  observer=new ResizeObserver(plot);observer.observe($('chart'));

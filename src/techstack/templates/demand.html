@@ -6,43 +6,53 @@
 {% block head %}
 {% if not report and status == "loading" %}<meta http-equiv="refresh" content="5">{% endif %}
 {% include "_market_style.html" %}
+{% if compare %}{% include "_skill_style.html" %}{% endif %}
 {% endblock %}
 {% block content %}
 <div class="market">
 <div class="row lead">
   <div>
-    <h1>{{ "Job explorer" if explorer else "Compare skill demand" if compare else "Skill demand over time" }}</h1>
+    <h1 id="page-heading">{{ "Job explorer" if explorer else ("Compare skill demand" if state is defined and state.panel=="demand" else "What should I learn next?") if compare else "Skill demand over time" }}</h1>
     {% if report %}
     {% set f=report.filters %}{% set current=report.current %}
-    <p id="scope-label">{{ current.total }} jobs · {% if f.country %}{{ countries[f.country] }}{% else %}{% set regions=report.jobs|map(attribute="country")|unique|list %}{{ regions|length }} {{ "country" if regions|length==1 else "countries" }}{% endif %} · {{ types.get(f.job_type,"All job types") }} <span><i>· </i>{{ "Through" if report.combined else "Week ending" }} <time datetime="{{ current.date }}">{{ current.date }}</time></span></p>
+    <p id="scope-label">{{ current.total }} {{ "job" if current.total==1 else "jobs" }} · {% if f.country %}{{ countries[f.country] }}{% else %}{% set regions=report.jobs|map(attribute="country")|unique|list %}{{ regions|length }} {{ "country" if regions|length==1 else "countries" }}{% endif %} · {{ types.get(f.job_type,"All job types") }} <span><i>· </i>{{ "Through" if report.combined else "Week ending" }} <time datetime="{{ current.date }}">{{ current.date }}</time></span></p>
     {% endif %}
   </div>
-  <a class="action" id="cross" href="/{{ 'trends' if compare or explorer else 'compare' }}{{ suffix|default('') }}">{{ icon('trends' if compare or explorer else 'compare') }}<span>{{ "View trends" if compare or explorer else "Compare skills" }}</span></a>
+  <a class="action" id="cross" href="/{{ 'trends' if compare or explorer else 'compare' }}{{ suffix|default('') }}">{{ icon('trends' if compare or explorer else 'compare') }}<span>{{ "View trends" if compare or explorer else "Build a learning plan" }}</span></a>
 </div>
 {% if not report %}
-<div class="panel">{{ "Loading the weekly archive…" if status=="loading" else "No weekly snapshot is available yet. Check again after the next sync." }}</div>
+<div class="panel">{{ "Loading the weekly archive…" if status=="loading" else "No weekly data is available yet. Please try again after the next update." }}</div>
 {% else %}
-{% if status=='retry' %}<div class="warn">The latest sync was incomplete. Showing verified snapshots only.</div>{% endif %}
+{% if status=='retry' %}<div class="warn">The last update was incomplete. Showing the most recent verified data.</div>{% endif %}
+{% if compare %}
+<div class="plan-tabs" role="group" aria-label="Comparison mode">
+  <button type="button" data-panel="plan">Learning plan</button>
+  <button type="button" data-panel="demand">Compare skill demand</button>
+</div>
+<p id="refresh-status" role="status"></p>
+{% endif %}
 <form id="scope" method="get" action="/{{ active_nav }}">
-{% for field, symbol, label, default, options in [('country','globe','Country','All countries',countries),('job_type','jobs','Job type','All job types',types),('metric','layers','Demand signal','',metrics)] %}
+{% for field, symbol, label, default, options in [('country','globe','Country','All countries',countries),('job_type','jobs','Job type','All job types',types),('metric','layers','Skill requirement','',metrics)] %}
 <label class="control">{{ icon(symbol) }}<select id="{{ field }}" name="{{ field }}" aria-label="{{ label }}">
 {% if default %}<option value="">{{ default }}</option>{% endif %}
 {% for key, value in options.items() %}<option value="{{ key }}" {% if f[field]==key %}selected{% endif %}>{{ value }}</option>{% endfor %}
 </select>{{ icon('down',14) }}</label>
 {% endfor %}
-<label class="control">{{ icon('calendar') }}<select name="week" id="week" aria-label="Analysis period"><option value="">Full sample</option><option value="latest" {% if state.week=="latest" %}selected{% endif %}>Latest weekly run</option>{% for w in report.available %}<option value="{{ w }}" {% if w==state.week %}selected{% endif %}>{{ w }}</option>{% endfor %}</select>{{ icon('down',14) }}</label>
+<label class="control">{{ icon('calendar') }}<select name="week" id="week" aria-label="Analysis period"><option value="">Combined sample</option><option value="latest" {% if state.week=="latest" %}selected{% endif %}>Latest week</option>{% for w in report.available %}<option value="{{ w }}" {% if w==state.week %}selected{% endif %}>{{ w }}</option>{% endfor %}</select>{{ icon('down',14) }}</label>
 <noscript><button type="submit">Apply filters</button></noscript>
 <a class="reset" aria-label="Reset filters" title="Reset filters" href="/{{ active_nav }}">{{ icon("reset",16) }}<span>Reset</span></a>
 </form>
 {% if current.failed_boards or current.excluded %}<p class="warn small">{{ current.excluded }} incomplete classifications excluded · {{ current.failed_boards }} unavailable boards across the sample.</p>{% endif %}
 {% if current.total==0 %}<p class="notice">No comparable jobs match these filters. Try another country or job type.</p>
-{% elif current.total < 20 %}<p class="warn small">Small sample. One posting moves the share by {{ "%.1f"|format(100/current.total) }} percentage points.</p>{% endif %}
+{% elif current.total < 20 %}<p class="warn small">Small sample. One posting represents {{ "%.1f"|format(100/current.total) }} percentage points.</p>{% endif %}
 {% if report.combined %}
-<details class="method"><summary>{{ icon("info",15) }}{% if report.sources.get("MiniLM") and report.sources.get("DeepSeek") %}US study + weekly jobs{% elif report.sources.get("MiniLM") %}US study data{% else %}Weekly data{% endif %} · How to read the charts {{ icon("down",13) }}</summary>
-  <p>This selection includes {{ report.sources.get("MiniLM",0) }} US study jobs labeled by MiniLM and {{ report.sources.get("DeepSeek",0) }} weekly jobs labeled by DeepSeek. We kept the weekly labels for {{ report.overlap }} overlapping postings across the full dataset. The combined view uses up to 12 weeks. The weekly run filter isolates a single collection.</p>
-  <p>Job types are inferred from titles. Short samples and changes in the employer mix can move percentages sharply. <a href="/analysis">Model evaluation</a> · <a href="/weekly">Weekly collection</a></p>
+<details class="method"><summary>{{ icon("info",15) }}{% if report.sources.get("MiniLM") and report.sources.get("DeepSeek") %}US study + weekly jobs{% elif report.sources.get("MiniLM") %}US study data{% else %}Weekly data{% endif %} · About this sample {{ icon("down",13) }}</summary>
+  <p>This selection includes {{ report.sources.get("MiniLM",0) }} US study jobs labeled by MiniLM and {{ report.sources.get("DeepSeek",0) }} weekly jobs labeled by DeepSeek. We kept the weekly labels for {{ report.overlap }} overlapping postings across the full dataset. The combined view uses up to 12 weeks. Select a specific week to see only that weekly collection.</p>
+  <p>Job types are inferred from titles. Small samples and changes in the employer mix can move percentages sharply. <a href="/analysis">Model evaluation</a> · <a href="/weekly">Weekly collection</a></p>
 </details>
 {% endif %}
+{% if compare %}{% include "_skill_plan.html" %}{% endif %}
+<div id="analysis-panel">
 {% if not explorer %}
 <div class="workspace {{ 'pair' if compare else '' }}">
 <section class="sheet graph" id="history">
@@ -86,12 +96,12 @@
 </section>
 {% else %}
 <section class="sheet overlap"><h2>Skill overlap</h2><div id="distribution"></div>
-  <p>Choose a group to see its postings. The bar splits jobs that list either skill.</p>
+  <p>Choose a group to see its postings. The bar shows how jobs that mention either skill are split across the three groups.</p>
 </section>
 {% endif %}
 </div>
 {% if report.combined and report.sources.get("MiniLM") %}
-<p class="first">Six-country coverage starts the week ending <time datetime="{{ report.first_weekly }}">{{ report.first_weekly }}</time>. Earlier weeks cover the US only. <span id="partial"></span></p>
+<p class="first">The six-country collection starts with the week ending <time datetime="{{ report.first_weekly }}">{{ report.first_weekly }}</time>. Earlier weeks cover the US only. <span id="partial"></span></p>
 {% elif report.weeks|length < 2 %}<p class="first">Week-over-week changes will appear after the second weekly update.</p>{% endif %}
 <div class="insights">
 <section class="sheet breakdown">
@@ -100,15 +110,6 @@
 </section>
 <section class="sheet related"><h2 id="related-title">Related skills</h2><p id="related-note"></p><div id="related"></div></section>
 </div>
-{% if compare and f.metric != "preferred" %}
-<details class="sheet" id="profile">
-<summary>How would these skills change my job matches?</summary>
-<p>Select the skills you have. This counts jobs where you cover all tracked requirements, including alternatives. Jobs without tracked requirements are excluded. Your selections stay in this tab.</p>
-<div class="cloud">{% for name in report.ranking|map(attribute='skill')|sort %}<label><input type="checkbox" value="{{ name }}">{{ name }}</label>{% endfor %}</div>
-<p id="gain" role="status"></p>
-<button id="clear-profile" type="button">Clear profile</button>
-</details>
-{% endif %}
 {% endif %}
 <section id="matches">
 <div class="row match-head"><h2 id="matches-title">Matching jobs</h2>
@@ -121,13 +122,23 @@
 <button type="button" id="more">Show more jobs</button>
 </div>
 </section>
-<noscript>Enable JavaScript to explore the interactive charts.</noscript>
+</div>
+<noscript>Enable JavaScript to use the skill planner and charts.</noscript>
+{% endif %}
+</div>
+{% if report %}
+<script type="application/json" id="market-data">{{ dict(explorer=explorer,countries=countries,types=types,report=report,state=state,compare=compare)|tojson }}</script>
 <script>
 (() => {
-  const explorer={{ explorer|tojson }}, countries={{ countries|tojson }}, types={{ types|tojson }}, report={{ report|tojson }}, state={{ state|tojson }}, compare={{ compare|tojson }};
+ const profile={known:new Set(),size:1};
+ let observer,loading=false;
+ {% include "_skill_score.html" %}
+ function mount(payload) {
+  const {explorer,countries,types,report,state,compare}=payload;
   {% include "_market_script.html" %}
+ }
+ mount(JSON.parse(document.getElementById('market-data').textContent));
 })();
 </script>
 {% endif %}
-</div>
 {% endblock %}

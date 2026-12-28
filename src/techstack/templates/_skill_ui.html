@@ -1,0 +1,139 @@
+function setupPlan() {
+  const known=profile.known;
+  const names=report.ranking.map(r=>r.skill).sort((a,b)=>a.localeCompare(b,'en'));
+  const input=$('skill-input'), status=$('skill-status');
+  const key=s=>s.trim().toLowerCase().replace(/[\s_-]/g,'');
+  const aliases=new Map(names.map(name=>[key(name),name]));
+  for(const [short,name] of Object.entries({
+    py:'Python',python3:'Python',postgres:'PostgreSQL',k8s:'Kubernetes',js:'JavaScript',
+    ts:'TypeScript',golang:'Go',cpp:'C++',apacheairflow:'Airflow',pyspark:'Spark',
+    apachespark:'Spark',apachekafka:'Kafka',amazonwebservices:'AWS',googlecloud:'GCP',
+    googlecloudplatform:'GCP',microsoftazure:'Azure',retrievalaugmentedgeneration:'RAG',
+    largelanguagemodel:'LLM'
+  })) if(names.includes(name))aliases.set(short,name);
+  const button=(label,fn,cls)=>{
+    const el=make('button',label,cls);
+    el.type='button'; el.onclick=fn;
+    return el;
+  };
+  let size=profile.size, mode='new', length=5, shown=8, result, list, active;
+  function choices(){
+    const term=key(input.value.split(/[,;\n]/).at(-1));
+    const available=names.filter(s=>!known.has(s)&&(!term||key(s).includes(term)||aliases.get(term)===s));
+    $('choices').replaceChildren(...available.map(s=>button(s,()=>{if(/[,;\n]/.test(input.value)) add(input.value.replace(/[^,;\n]*$/,s)); else {known.add(s);refresh()}},'option')));
+    if(!available.length)$('choices').append(make('p',term?'No other tracked skills match.':'All tracked skills selected.'));
+  }
+  function add(value){
+    const unknown=[];
+    for(const item of value.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean)){
+      const skill=aliases.get(key(item));
+      if(skill)known.add(skill);
+      else unknown.push(item);
+    }
+    refresh();
+    if(unknown.length)status.textContent='Couldn’t match these entries to a tracked skill — '+unknown.join(', ')+'.';
+    input.focus({preventScroll:true});
+  }
+  function evidence(){
+    const baseline=mode==='base';
+    const postings=baseline?result.baseline:result.gained(active);
+    const name=active?.skills.join(' + ');
+    $('evidence-title').textContent=baseline?'Jobs your skills already cover':active?'New matches with '+name:'New matches';
+    $('evidence-note').textContent=baseline?'Your list covers all tracked requirements in these postings.':
+      active?'Orange marks the skills you would need to add for each posting.':'Choose a learning option to see the postings it adds.';
+    for(const el of document.querySelectorAll('[data-evidence]')){
+      const isBase=el.dataset.evidence==='base';
+      el.textContent=(isBase?'Current matches':'New matches')+' ('+(isBase?result.baseline.length:active?.gain||0)+')';
+      el.setAttribute('aria-pressed',String(isBase===baseline));
+    }
+    const target=$('plan-list');
+    target.replaceChildren(...postings.slice(0,shown).map(job=>
+      listing(job,job.required,s=>known.has(s)?'':'selected')));
+    if(!postings.length)target.append(make('p',baseline?'No current matches in this selection.':'No additional matches for this selection.'));
+    $('plan-more').hidden=postings.length<=shown;
+  }
+  function display(){
+    const total=result.total, n=result.baseline.length;
+    const options=$('options'),out=$('outcome');
+    out.replaceChildren();options.replaceChildren();
+    $('plan-intro').textContent=!total?'No tracked requirements in this selection.':
+      !known.size?'These results assume no current skills. Add yours to update the ranking.':
+      'Ranked by how many more postings you could cover by learning '+(size===1?'one skill.':'two more skills.');
+    for(const el of document.querySelectorAll('[data-size]'))el.setAttribute('aria-pressed',String(+el.dataset.size===size));
+    list=size===1?result.singles:result.pairs;
+    if(!list.includes(active))active=list[0];
+    const after=n+(active?.gain||0);
+    const caption=make('div',undefined,'projection');
+    caption.append(make('b',n),make('span',n===1?'match now':'matches now'));
+    if(active)caption.append(make('span','→'),make('b',after),make('span','with '+active.skills.join(' + ')));
+    out.append(caption);
+    const rail=make('div',undefined,'progress');
+    for(const amount of [n,after-n]){
+      const part=make('i');part.style.width=(total?100*amount/total:0)+'%';rail.append(part);
+    }
+    out.append(rail,make('p',total?after+' of '+total+' postings with tracked requirements ('+pct(after,total)+')':'Choose another job type or country.'));
+    $('plan-base').textContent='A match covers the tracked skills only. '+(report.jobs.length>total?'We excluded '+(report.jobs.length-total)+' of '+report.jobs.length+' postings because they had no tracked requirements.':'Check each listing for other requirements.');
+    $('plan-hint').textContent='';
+    if(!active){
+      const msg=!total?'There are no postings to score.':n===total?'Your list covers every tracked requirement in this selection.':
+        size===1&&result.pairs.length?'No single skill completes a match. Try two skills.':
+        size===2&&result.singles.length?'No pair adds more matches than its best single skill. Try one skill.':
+        'The closest posting still needs '+result.closest.length+' skills. One possible combination is '+result.closest.join(' + ')+'.';
+      options.append(make('p',msg,'empty-plan'));
+    }else{
+      const head=make('div',undefined,'plan-row hdr');
+      head.append(make('span',size===1?'Skill':'Skill pair'),make('span','Added jobs'),make('span','Total'));
+      options.append(head);
+      for(const option of list.slice(0,length)){
+        const row=button(undefined,()=>{
+          active=option; mode='new';shown=8;display();
+          options.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+        },'plan-row');
+        const gain=make('span',undefined,'gain');
+        const bar=make('i');bar.style.width=100*option.gain/list[0].gain+'%';
+        gain.append(bar,make('b','+'+option.gain));
+        row.append(make('strong',option.skills.join(' + ')),gain,make('span',n+option.gain));
+        row.setAttribute('aria-pressed',String(active===option));
+        options.append(row);
+      }
+      if(length<list.length)options.append(button('Show more options',()=>{length+=10;display()},'plain'));
+      const jump=make('a','See '+active.gain+' new '+(active.gain===1?'match':'matches')+' ↓');
+      jump.href='#plan-evidence';jump.onclick=()=>{mode='new';shown=8;evidence()};
+      $('plan-hint').append('Select a row to see the effect. ',jump);
+    }
+    if(!active&&n)mode='base';
+    evidence();
+  }
+  function refresh(){
+    input.value='';status.textContent='';
+    $('known-count').textContent=known.size;
+    $('clear-profile').disabled=!known.size;
+    $('example').hidden=known.has('Python')&&known.has('SQL');
+    $('available-count').textContent=names.length-known.size;
+    $('known').replaceChildren(...[...known].map(s=>{
+      const el=button(s+' ×',()=>{known.delete(s);refresh();input.focus({preventScroll:true})},'option picked');
+      el.setAttribute('aria-label','Remove '+s);return el;
+    }));
+    choices();
+    result=skillPlan(report.jobs,known);
+    if(!result.singles.length&&result.pairs.length)size=2;
+    else if(!result.pairs.length&&result.singles.length)size=1;
+    profile.size=size;
+    active=null; mode='new'; length=5;shown=8;display();
+  }
+  input.oninput=()=>{status.textContent='';choices()};
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add(input.value)}};
+  input.onpaste=e=>{
+    const text=e.clipboardData?.getData('text');
+    if(text&&/[\r\n]/.test(text)){e.preventDefault();add(text)}
+  };
+  $('add-skills').onclick=()=>add(input.value);
+  $('example').onclick=()=>add('Python, SQL');
+  $('clear-profile').onclick=()=>{known.clear();refresh()};
+  $('plan-more').onclick=()=>{shown+=15;evidence()};
+  for(const el of document.querySelectorAll('[data-size]'))el.onclick=()=>{
+    size=profile.size=+el.dataset.size;length=5;mode='new';shown=8;display();
+  };
+  for(const el of document.querySelectorAll('[data-evidence]'))el.onclick=()=>{mode=el.dataset.evidence;shown=8;evidence()};
+  refresh();
+}

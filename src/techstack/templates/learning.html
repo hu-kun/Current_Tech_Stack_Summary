@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% from "_macros.html" import filter_fields, example_links %}
-{% block title %}Learning priorities · Tech Stack Summary{% endblock %}
+{% block title %}Learning priorities · Skill Lab{% endblock %}
 {% block content %}
 <h1>Learning priorities</h1>
 <p class="muted">
-  Enter the skills you already have (comma separated) and optionally a target role and years of
-  experience. The suggestion is computed for this request only and is never saved. A skill missing
-  from your list means you did not report it; it does not mean you lack it.
+  Enter your skills, separated by commas. You can also add a target role and years of experience.
+  This page ranks skills by their frequency and relevance in the study. We use your input for this request only.
+  {% if release %}<a href="/compare">Use the learning plan</a> to see how many more jobs a skill could cover by country and job type.{% endif %}
 </p>
 
 <form class="panel" method="post" action="/learning">
@@ -45,7 +45,7 @@
   <div class="stats">
     <div class="stat">
       <div class="value">{{ report.denominator.postings }}</div>
-      <div class="label">Comparable postings after duplicate groups</div>
+      <div class="label">Unique postings</div>
     </div>
     <div class="stat">
       <div class="value">{{ report.sample.extracted_postings }} / {{ report.denominator.postings }}</div>
@@ -77,24 +77,24 @@
     {% endif %}
     {% if report.profile.unmatched_skills %}
     <p class="small muted">
-      Reported but not extracted in this sample (not the same as lacking them):
+      Skills you listed that were missing from the sample
       {{ report.profile.unmatched_skills | join(', ') }}.
     </p>
     {% endif %}
     {% if report.target_role_match %}
       {% if report.target_role_match.matched %}
-      <p class="small">Target role matched extracted role “{{ report.target_role_match.role_name }}”
+      <p class="small">Your target role matches “{{ report.target_role_match.role_name }}”
         ({{ report.target_role_match.postings }} postings, {{ report.target_role_match.extracted_postings }} extracted).</p>
       {% else %}
       <p class="small muted">Target role “{{ report.target_role_match.requested }}” was not found among
-        extracted roles (available: {{ report.target_role_match.available_roles | join(', ') or 'none' }}).</p>
+        the study (available roles: {{ report.target_role_match.available_roles | join(', ') or 'none' }}).</p>
       {% endif %}
     {% endif %}
   </div>
 
   <h2>Suggested learning priorities</h2>
   {% if not report.suggestions %}
-  <p class="muted">No suggestions: no skills were reported in the sample, or every reported skill already covers the list.</p>
+  <p class="muted">No additional skills to suggest for these filters. Try a broader search.</p>
   {% endif %}
   {% for item in report.suggestions %}
   <article class="suggestion">
@@ -104,7 +104,7 @@
       <span class="badge">required {{ item.required_count }} ({{ item.required_share | pct }})</span>
       <span class="badge">preferred {{ item.preferred_count }} ({{ item.preferred_share | pct }})</span>
     </p>
-    <p class="small muted">Why this suggestion:</p>
+    <p class="small muted">Why we suggest it</p>
     <ul class="reasons small">
       {% for reason in item.reasons %}<li>{{ reason }}</li>{% endfor %}
     </ul>
@@ -122,8 +122,8 @@
     <ul class="small muted">
       <li><strong>Frequency</strong> — how often comparable postings require the skill.</li>
       <li><strong>Preference</strong> — how often postings list it as preferred instead.</li>
-      <li><strong>Role relevance</strong> — share within postings extracted as your target role.</li>
-      <li><strong>Adjacency</strong> — how often it co-occurs with skills you reported.</li>
+      <li><strong>Role relevance</strong> — how often the skill appears in your target role.</li>
+      <li><strong>Skill overlap</strong> — how often it co-occurs with skills you reported.</li>
       <li><strong>Experience fit</strong> — how often postings naming it state a minimum number of years you already meet.</li>
     </ul>
     <p class="small muted">Each suggestion shows its reasons and links to example postings.</p>

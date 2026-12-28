@@ -1,14 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Weekly changes · Skill Lab · Tech Stack Summary{% endblock %}
+{% block title %}Weekly changes · Skill Lab{% endblock %}
 {% block content %}
-<h1>Weekly change view</h1>
+<h1>Study changes</h1>
 <p class="small muted">
-  Compares adjacent published snapshots for scope <strong>{{ changes.scope_id }}</strong>
-  ({{ changes.scope_label }}). New listings, removals, edited requirements and
-  methodology changes are kept separate; incompatible methodology versions are
-  never compared as requirement edits.
+  Compare consecutive releases of {{ changes.scope_label }}. We show changes in listings separately from changes in how we analyze them.
 </p>
-<p class="small"><a href="/compare?mode=sample">Compare sample mode</a> · <a href="/compare">Back to compare</a></p>
+<p class="small"><a href="/compare?mode=sample">Try the fictional example</a> · <a href="/compare?mode=study">Back to the simulator</a></p>
 
 {% if changes.synthetic %}
 <div class="warn" id="changes-synthetic-banner" role="status">
@@ -114,7 +111,7 @@
     </div>
   </article>
   {% else %}
-  <p class="muted">No requirement edits on common postings.</p>
+  <p class="muted">Requirements were unchanged for listings in both samples.</p>
   {% endfor %}
 </section>
 {% endif %}

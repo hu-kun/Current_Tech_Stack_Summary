@@ -1,14 +1,12 @@
 {% extends "base.html" %}
 {% from "_macros.html" import filter_fields, skill_table, example_links, sample_summary %}
-{% block title %}Sample report · Tech Stack Summary{% endblock %}
+{% block title %}Sample report · Skill Lab{% endblock %}
 {% block content %}
-<h1>Sample report for visitors</h1>
+<h1>Example skill report</h1>
 <p class="muted">
-  This visitor report shows the kind of output the portal produces from the collected sample.
-  The learning example uses an illustrative profile (skills: Python, SQL; 2 years of experience)
-  so no personal data is needed. Enter your own skills on the
-  <a href="/learning">Learning priorities</a> page; that input is used for the request only and is
-  never saved.
+  This example uses Python, SQL and two years of experience.
+  <a href="/learning">Try the study with your own skills</a> or
+  <a href="/compare">explore the combined job sample</a>.
 </p>
 
 <form class="panel filters" method="get" action="/sample">
@@ -20,10 +18,10 @@
 {{ sample_summary(report) }}
 {{ skill_table(report.skills) }}
 
-<h2>Example learning priorities for {Python, SQL} with 2 years of experience</h2>
+<h2>Learning priorities for someone with Python, SQL and two years of experience</h2>
 {% if learning_report.profile.unmatched_skills %}
 <p class="small muted">
-  Reported but not extracted in this sample (not the same as lacking them):
+  Skills from the example profile missing from this sample
   {{ learning_report.profile.unmatched_skills | join(', ') }}.
 </p>
 {% endif %}
@@ -51,7 +49,7 @@
     <a href="/learning">Get learning priorities for your skills</a> ·
     <a href="/jobs">Search postings</a> ·
     <a href="/ask">Ask a question about the sample</a> ·
-    <a href="/trends?mode=study">See trends by first-observed period</a>
+    <a href="/trends?mode=study">View study trends</a>
   </p>
 </div>
 {% endblock %}

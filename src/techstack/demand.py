@@ -219,6 +219,10 @@ def register(app, templates, context):
                 val = request.query_params.get(name)
                 if val in allowed:
                     state[name] = val
+            if tab == "compare":
+                panel = request.query_params.get("panel")
+                linked_pair = "skill" in state and "against" in state
+                state["panel"] = "demand" if panel=="demand" or (not panel and linked_pair) else "plan"
             args["state"] = state
             args["suffix"] = "?" + urlencode({k:v for k,v in state.items() if v})
         return templates.TemplateResponse(request,"demand.html",context(

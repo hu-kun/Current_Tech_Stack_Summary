@@ -1,0 +1,39 @@
+// A job belongs to exactly one bucket, keyed by its missing required skills.
+function skillPlan(jobs, known) {
+  const groups = new Map(), frequency = new Map();
+  let total = 0;
+  for (const job of jobs) {
+    if (!job.required.length) continue;
+    total++;
+    const missing = [...new Set(job.required)].filter(s => !known.has(s)).sort();
+    const key = missing.join('|');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(job);
+    for (const s of missing) frequency.set(s, (frequency.get(s) || 0) + 1);
+  }
+  const names = [...frequency.keys()].sort();
+  const baseline = groups.get('') || [];
+  const singles = [], pairs = [];
+  for (const [i, a] of names.entries()) {
+    const first = groups.get(a) || [];
+    if (first.length) singles.push({skills:[a], gain:first.length, reach:frequency.get(a)});
+    for (const b of names.slice(i+1)) {
+      const second = groups.get(b) || [];
+      const joint = groups.get(a+'|'+b) || [];
+      const gain = first.length + second.length + joint.length;
+      if (gain > Math.max(first.length, second.length)) {
+        pairs.push({skills:[a,b], gain, reach:frequency.get(a)+frequency.get(b)});
+      }
+    }
+  }
+  const order = (a,b) => b.gain-a.gain || b.reach-a.reach ||
+    a.skills.join(' ').localeCompare(b.skills.join(' '),'en');
+  const closest = [...groups.keys()].filter(Boolean).map(k=>k.split('|'))
+    .sort((a,b)=>a.length-b.length || groups.get(b.join('|')).length-groups.get(a.join('|')).length)[0];
+  function gained(option) {
+    if (!option) return [];
+    const [a,b] = option.skills;
+    return b ? [...(groups.get(a)||[]), ...(groups.get(b)||[]), ...(groups.get(a+'|'+b)||[])] : groups.get(a);
+  }
+  return {baseline, total, singles:singles.sort(order), pairs:pairs.sort(order), gained, closest};
+}

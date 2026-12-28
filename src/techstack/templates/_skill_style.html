@@ -1,0 +1,81 @@
+<style>
+.market .plan-tabs{display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--line);margin:20px 0 16px}
+.market .plan-tabs button,.market button.plain{background:none;border-radius:0;padding:8px 0;color:var(--quiet);font-size:14px}
+.market .plan-tabs button{font-size:15px;padding:4px 0 11px;border-bottom:2px solid transparent}
+.market .plan-tabs [aria-pressed=true]{color:var(--ink);border-color:var(--orange);font-weight:600}
+.market #refresh-status:empty{display:none}.market .plan-tabs~#scope{margin-top:0}
+#plan{--space:clamp(16px,2vw,26px)}
+.plan-grid{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(0,1.4fr);gap:20px}
+.plan-grid>section{padding:var(--space);margin:0}
+#plan h2{font-size:20px}
+#plan .row{flex-wrap:wrap;gap:9px}
+#plan p{margin:8px 0 14px}
+#plan p:empty,#known:empty{display:none}
+#plan .plain{font-size:13px;color:var(--accent);min-height:34px}
+#plan .plain:hover{text-decoration:underline}
+#plan .plain:disabled{cursor:default;color:var(--quiet);text-decoration:none}
+#plan .entry{display:flex;gap:8px}
+#plan input{min-width:0;width:100%;font-size:15px;padding:9px 12px}
+#plan .entry button{padding-inline:18px;white-space:nowrap;flex:none}
+#plan .pool-label{margin:16px 0 6px;font-size:14px}
+#plan #choices,#plan #known{display:flex;flex-wrap:wrap;gap:7px;max-height:166px;overflow:auto;scrollbar-width:thin;padding:3px;margin:-3px}
+#plan #known{margin-top:12px;max-height:125px}
+#plan #known:empty{display:none}
+#plan .option{font-size:13px;font-weight:500;border:1px solid var(--line);color:var(--ink);padding:6px 10px;background:#fff}
+#plan .option:hover{background:#f5f6f7;border-color:#a4a9b0}
+#plan .picked{background:#fff0e8;color:#a7370f;border-color:#fac5b0}
+#plan .picked:hover{background:#ffe3d6}
+#plan #skill-status{color:var(--accent);font-size:13px}
+#plan .fine-print,#plan .explanation,#plan .explanation p{font-size:13px;color:var(--quiet);margin:14px 0 0}
+#plan .fine-print a{color:var(--accent);font-weight:600;display:inline}
+#plan .explanation{display:flex;flex-wrap:wrap;gap:5px 20px;align-items:baseline;justify-content:space-between}
+#plan .explanation p{margin:0}
+#plan .explanation summary{color:var(--ink)}
+#plan .explanation details p{max-width:90ch;margin:7px 0}
+#plan .projection{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px;font-size:16px}
+#plan .projection b{font-size:36px;letter-spacing:-.05em;font-weight:620;line-height:1.2}
+#plan .projection b:nth-of-type(2){color:var(--accent)}
+#plan .progress{display:flex;height:9px;background:#f0f1f3;border-radius:3px;overflow:hidden;margin:10px 0 6px}
+#plan .progress i{background:#383d47}
+#plan .progress i+i{background:var(--orange)}
+#plan #outcome p{font-size:13px;margin-top:5px}
+#plan .plan-row{display:grid;grid-template-columns:minmax(0,1.25fr) 1fr 80px;gap:15px;align-items:center;text-align:left;padding:8px 12px;border-radius:0}
+#plan .plan-row>:last-child{text-align:right}
+#plan button.plan-row{background:none;color:var(--ink);width:100%;border-bottom:1px solid var(--fine);min-height:42px;outline-offset:-2px}
+#plan .plan-row strong{font-weight:560}
+#plan button.plan-row:hover{background:var(--bg)}
+#plan button.plan-row[aria-pressed=true]{box-shadow:inset 3px 0 var(--orange);background:#fff3ed}
+#plan .gain{display:grid;grid-template-columns:1fr 38px;align-items:center;gap:4px;text-align:right}
+#plan .gain i{background:var(--orange);height:7px;border-radius:2px}
+#plan .gain b{font-weight:570}
+#plan #options{max-height:325px;overflow-y:auto;scrollbar-width:thin}
+#plan #options .hdr{position:sticky;top:0}
+#plan .empty-plan{background:var(--bg);padding:14px;border-radius:7px;color:var(--ink)}
+#plan-evidence{margin-top:30px}
+#plan #plan-list>p{padding:10px 20px}
+#plan #plan-more{border-radius:0;width:100%;height:48px;background:white;color:var(--ink)}
+#plan #plan-more:hover{background:var(--bg)}
+@media(max-width:900px){
+ .plan-grid{grid-template-columns:1fr}
+ #plan #choices{max-height:126px}
+ #plan .fine-print{margin-top:12px}
+}
+@media(max-width:670px){
+ .market .plan-tabs{margin-top:16px}
+ .market .plan-tabs button{font-size:14px}
+ .market .plan-tabs~#scope .reset{top:-44px}
+ .market .plan-tabs~#scope label:last-of-type{grid-column:1/-1}
+ .market:has(#plan[hidden]) #scope label:last-of-type{grid-column:auto}
+ #plan .plan-row{grid-template-columns:minmax(80px,1fr) 78px 57px;gap:6px;padding:8px 6px}
+ #plan button.plan-row{font-size:13px}
+ #plan .plan-row.hdr{font-size:11px}
+ #plan h2{font-size:18px}
+ #plan .option{padding:6px 9px}
+ #plan .projection b{font-size:30px}
+ #plan input{font-size:16px} #plan #choices{max-height:82px}
+ #plan #choices{max-height:80px}
+ #plan .entry button{padding-inline:14px}
+ #plan .gain{grid-template-columns:1fr 32px}
+ #plan .switch button{font-size:12px}
+}
+</style>

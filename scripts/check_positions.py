@@ -27,6 +27,8 @@ def fetch(path, data=None):
         body = response.read().decode()
         assert "review_state" not in body and "claim_id" not in body
         assert 'href="https://example.test/' not in body
+        if response.headers.get_content_type()=="text/html":
+            assert re.search(r"© 20[0-9]{2} Kun Hu · Skill Lab",body)
         requests += 1
         print("PASS", request.get_method(), path, flush=True)
         return json.loads(body) if path.startswith("/api/") else body
@@ -103,6 +105,10 @@ assert sum(fetch("/api/weekly")["quotas"].values()) == 300
 for path, heading in [("/trends","Skill demand over time"),("/compare","Compare skill demand"),("/compare/changes","Skill demand over time")]:
     html = fetch(path)
     assert heading in html and "16 selected US postings" not in html
+planner=fetch("/compare?country=US&job_type=data-engineering")
+assert "What should I learn next?" in planner and 'id="skill-input"' in planner
+assert 'name="skill-input"' not in planner and 'id="plan-evidence"' in planner
+assert 'id="page-heading">Compare skill demand' in fetch("/compare?panel=demand")
 snap=fetch("/api/weekly")["snapshot"]
 assert snap, "Wait for archive sync"
 weekly=fetch("/api/weekly/demand")["report"]

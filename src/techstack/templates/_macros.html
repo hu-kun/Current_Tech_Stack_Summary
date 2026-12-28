@@ -1,16 +1,16 @@
 {% macro filter_fields(filter_form) %}
-<label>Location substring
-  <input type="text" name="location" value="{{ filter_form.location }}" placeholder="blank = all locations">
+<label>Location contains
+  <input type="text" name="location" value="{{ filter_form.location }}" placeholder="All locations">
 </label>
-<label>Title regex
-  <input type="text" name="role_regex" value="{{ filter_form.role_regex }}" placeholder="blank = all titles">
+<label>Title pattern (regular expression)
+  <input type="text" name="role_regex" value="{{ filter_form.role_regex }}" placeholder="All titles">
 </label>
 <label>Company
-  <input type="text" name="company" value="{{ filter_form.company }}" placeholder="exact name, blank = all">
+  <input type="text" name="company" value="{{ filter_form.company }}" placeholder="Exact company name">
 </label>
 <label class="check">
   <input type="checkbox" name="include_inactive" {% if filter_form.include_inactive %}checked{% endif %}>
-  Include no-longer-listed postings
+  Include closed postings
 </label>
 {% endmacro %}
 
@@ -21,10 +21,10 @@
     <tr>
       <th>Skill</th>
       <th class="num">In required groups</th>
-      <th class="num">Req. share</th>
+      <th class="num">Required %</th>
       <th class="num">Preferred</th>
-      <th class="num">Pref. share</th>
-      <th class="num">Any share</th>
+      <th class="num">Preferred %</th>
+      <th class="num">Any mention %</th>
     </tr>
   </thead>
   <tbody>
@@ -51,11 +51,11 @@
 <ul class="small">
   {% for example in item.required_examples[:3] %}
   <li>{% if example.url and "example.test" not in example.url %}<a href="{{ example.url }}" rel="noopener noreferrer">{{ example.company }} — {{ example.title }}</a>{% else %}{{ example.company }} — {{ example.title }}{% endif %}
-    <span class="muted">({{ example.location or 'location not stated' }}; required)</span></li>
+    <span class="muted">({{ example.location or 'location not stated' }} · required)</span></li>
   {% endfor %}
   {% for example in item.preferred_examples[:3] %}
   <li>{% if example.url and "example.test" not in example.url %}<a href="{{ example.url }}" rel="noopener noreferrer">{{ example.company }} — {{ example.title }}</a>{% else %}{{ example.company }} — {{ example.title }}{% endif %}
-    <span class="muted">({{ example.location or 'location not stated' }}; preferred)</span></li>
+    <span class="muted">({{ example.location or 'location not stated' }} · preferred)</span></li>
   {% endfor %}
 </ul>
 {% endif %}
@@ -63,10 +63,8 @@
 
 {% macro sample_summary(report) %}
 <p class="small muted" style="margin-top:-6px">
-  Comparable postings (after duplicate groups): <strong>{{ report.sample.deduplicated_postings_total }}</strong>;
-  extracted: <strong>{{ report.sample.extracted_postings }}</strong>
-  ({{ report.sample.missing_extractions }} missing, counted in the denominator as not mentioning the skill);
-  observation period: {{ report.sample.observation_period.first_observed_at | date10 }}
-  → {{ report.sample.observation_period.last_observed_at | date10 }}.
+  {{ report.sample.deduplicated_postings_total }} unique postings · {{ report.sample.extracted_postings }} analyzed ·
+  {{ report.sample.missing_extractions }} without labels. All postings count toward the total.
+  First observed {{ report.sample.observation_period.first_observed_at | date10 }} to {{ report.sample.observation_period.last_observed_at | date10 }}.
 </p>
 {% endmacro %}

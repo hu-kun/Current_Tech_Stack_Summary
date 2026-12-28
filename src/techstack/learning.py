@@ -34,18 +34,12 @@ from .report import ReportFilters, iso_utc
 from .skills import SkillReportOptions, build_skill_report, select_report_sample
 
 LEARNING_NOTES = [
-    "A skill missing from your profile means you did not report it; it does not "
-    "mean you lack it.",
-    "A skill missing from these suggestions was not reported as a requirement "
-    "in this sample; it does not mean the skill is unimportant.",
-    "Shares divide by all comparable postings, including postings without an "
-    "extraction (counted as not mentioning the skill).",
-    "Score combines required share, preferred share, role relevance, "
-    "co-occurrence with reported skills, and stated experience fit; weights "
-    "are normalized over the signals available for the request.",
-    "Experience fit uses minimum years stated in postings where the extractor "
-    "found one; postings that do not state years are left out of that signal.",
+    "We score skills you have not listed. A skill can be absent from the suggestions because it falls outside the sample or the displayed results.",
+    "Percentages include all comparable postings, even those without skill labels.",
+    "The score combines required and preferred shares, relevance to your target role, overlap with your skills and fit with your experience. We adjust the weights to use the information available.",
+    "Experience fit considers only postings with a stated minimum number of years.",
 ]
+
 
 WEIGHTS = {
     "frequency": 0.60,

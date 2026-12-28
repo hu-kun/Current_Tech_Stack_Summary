@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Compare · Skill Lab · Tech Stack Summary{% endblock %}
+{% block title %}Compare · Skill Lab{% endblock %}
 {% block head %}
 <style>
   .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -37,8 +37,8 @@
 </style>
 {% endblock %}
 {% block content %}
-<h1>Compare skills</h1>
-{% if recent_enabled %}<p><a href="/compare">Compare weekly demand across six countries</a></p>{% endif %}
+<h1>Skill simulator</h1>
+{% if recent_enabled %}<p><a href="/compare">Build a learning plan using the combined job sample</a></p>{% endif %}
 {% if empty %}
 <div class="panel" id="compare-empty-state">
   <h2>No published snapshot data is available yet</h2>
@@ -75,7 +75,7 @@
 {% endif %}
 
 <details class="panel" id="snapshot-coverage">
-  <summary>Sample, freshness and coverage</summary>
+  <summary>Data sources and coverage</summary>
   <p class="small">
     <strong>{{ dataset.label }}</strong> · {{ dataset.scope_label }} ·
     scope version {{ dataset.scope_version }} ·
@@ -88,16 +88,16 @@
       synthetic: <strong>{{ 'yes' if dataset.synthetic else 'no' }}</strong> ·
       provenance: <code>{{ dataset.provenance_code }}</code>
       {% if dataset.fixture_id %} · fixture: <code>{{ dataset.fixture_id }}</code>{% endif %}</li>
-    <li>Postings in fixture/snapshot: <strong>{{ dataset.coverage.postings_total }}</strong></li>
-    <li>Deduplicated members: <strong>{{ dataset.coverage.members_total }}</strong></li>
+    <li>Postings in the sample: <strong>{{ dataset.coverage.postings_total }}</strong></li>
+    <li>Unique postings: <strong>{{ dataset.coverage.members_total }}</strong></li>
     <li>Cohorts: <strong>{{ dataset.cohorts | join(' and ') }}</strong>
       {% if dataset.coverage.scorable_by_cohort %}
       · scorable: {% for name, count in dataset.coverage.scorable_by_cohort.items() %}{{ name }} {{ count }}{% if not loop.last %}, {% endif %}{% endfor %}
       {% endif %}
-      · combined union scorable: <strong>{{ dataset.coverage.combined_scorable }}</strong>
+      · unique postings scored: <strong>{{ dataset.coverage.combined_scorable }}</strong>
     </li>
     <li>Missing extraction: <strong>{{ dataset.coverage.missing_extraction }}</strong>
-      (kept separate from zero gain)</li>
+      (excluded from scoring)</li>
     <li class="muted">{{ dataset.coverage.extraction_coverage_note }}</li>
     <li class="muted">{{ dataset.source_publication_note }}</li>
   </ul>
@@ -124,18 +124,17 @@
   </fieldset>
   <div class="actions">
     <button type="submit" name="apply" value="1">Update comparison</button>
-    <button type="submit" name="find_pair" value="1">Find balanced pair</button>
+    <button type="submit" name="find_pair" value="1">Find a pair for both job types</button>
     <a class="button-secondary" href="{{ reset_url }}" id="reset-link">Reset</a>
   </div>
   <label class="check">
     <input type="checkbox" id="changed-only" name="changed_only" value="1" {% if changed_only %}checked{% endif %}>
-    Show changed jobs only
+    Show only newly covered jobs
   </label>
 </form>
 <p class="small muted">
-  Reported skills are treated as demonstrated; trial skills are hypothetical.
-  Calculations run once on the server with no model calls. Profiles are used for
-  this request only and are not saved or logged.
+  The first calculation uses the skills you entered. The second includes the skills you want to try.
+  This simulator processes your profile for this request only.
 </p>
 {% if error %}<div class="error" role="alert" id="compare-error">{{ error }}</div>{% endif %}
 
@@ -149,11 +148,11 @@
         → <strong>{{ summary.covered_after }} of {{ summary.scorable_n }}</strong> after.
       </p>
       <p>
-        Gain: <strong>{{ summary.gain_count }}</strong> posting(s)
+        Gain: <strong>{{ summary.gain_count }}</strong> {{ "posting" if summary.gain_count==1 else "postings" }}
         {% if summary.gain_percentage_points is not none %}
         (<strong>{{ '%.2f' | format(summary.gain_percentage_points) }} percentage points</strong>)
         {% else %}
-        (percentage points unavailable — empty denominator)
+        (no postings to score)
         {% endif %}
       </p>
       <p class="small muted">
@@ -173,33 +172,29 @@
   </section>
 
   <article class="panel" id="combined-summary">
-    <h2>Combined union ({{ result.combined.cohorts | join(' + ') }})</h2>
+    <h2>Both job types ({{ result.combined.cohorts | join(' + ') }})</h2>
     <p>
-      Deduplicated union: <strong>{{ result.combined.covered_before }} of {{ result.combined.scorable_n }}</strong>
-      covered before → <strong>{{ result.combined.covered_after }} of {{ result.combined.scorable_n }}</strong> after;
-      <strong>{{ result.combined.gain_count }}</strong> distinct new posting(s)
-      (<strong>{{ result.changed_posting_ids | length }}</strong> changed representative ID(s):
-      {{ result.changed_posting_ids | join(', ') or 'none' }}).
-      A posting in both cohorts is counted once in this union.
+      Your skills cover <strong>{{ result.combined.covered_before }} of {{ result.combined.scorable_n }}</strong>
+      postings before the change and <strong>{{ result.combined.covered_after }} of {{ result.combined.scorable_n }}</strong> afterward.
+      Additional matches <strong>{{ result.combined.gain_count }}</strong>. Each posting counts once across both groups.
     </p>
   </article>
 
   {% if ranking %}
   <section class="panel" id="balanced-pair-suggestions">
-    <h2>Balanced pair suggestions</h2>
+    <h2>Skill pairs for both job types</h2>
     {% if ranking.suppressed %}
     <p class="warn">{{ ranking.reason }}</p>
     {% else %}
     <p class="small muted">
-      Ranked by the smaller cohort gain in percentage points, then distinct new postings,
-      fewer trial skills and stable name order.
+      We rank pairs by the smaller of the two gains in coverage. Ties favor more new matches, then fewer skills and alphabetical order.
     </p>
     <ol>
       {% for pair in ranking.pairs[:5] %}
       <li>
         <strong>{{ pair.trial_skill_names | join(' + ') }}</strong>
-        — min gain {{ '%.2f' | format(pair.min_gain_percentage_points) }} pp,
-        {{ pair.distinct_new_jobs }} distinct new posting(s)
+        — smaller gain {{ '%.2f' | format(pair.min_gain_percentage_points) }} percentage points,
+        {{ pair.distinct_new_jobs }} additional {{ "posting" if pair.distinct_new_jobs==1 else "postings" }}
         {% if pair.distinct_new_posting_ids %}({{ pair.distinct_new_posting_ids | join(', ') }}){% endif %}
       </li>
       {% endfor %}
@@ -242,7 +237,7 @@
       {% endif %}
       <details class="requirement-groups">
         <summary>Requirement groups</summary>
-        <p class="small"><strong>Required groups</strong> (AND across groups; OR within each group):</p>
+        <p class="small"><strong>Required groups</strong> · Cover at least one skill in every group.</p>
         {% if job.required_groups %}
         <ol class="small">
           {% for group in job.required_groups %}
@@ -291,9 +286,9 @@
       <li><strong>Estimated effort:</strong> {{ exercise.estimated_effort }}</li>
     </ul>
     <p class="small">
-      <span class="badge">Hypothetical trial skills: {{ exercise.hypothetical_skills | join(', ') }}</span>
+      <span class="badge">Skills to try {{ exercise.hypothetical_skills | join(', ') }}</span>
       {% if exercise.demonstrated_skills %}
-      <span class="badge">Reported/demonstrated: {{ exercise.demonstrated_skills | join(', ') }}</span>
+      <span class="badge">Your skills {{ exercise.demonstrated_skills | join(', ') }}</span>
       {% endif %}
     </p>
     <p class="small muted">{{ exercise.note }}</p>
